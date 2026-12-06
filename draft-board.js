@@ -10,7 +10,7 @@
 // Live draft is a CHANNEL SWITCH, not a state mutation: it changes which
 // board renders, it never destroys a coach's sandbox.
 import { escHtml, COL, photoUrl, videoUrl } from './app.js';
-import { fetchPlayers, buildDriveIndex, SEASON_CODE } from './players-data.js';
+import { fetchPlayers, buildDriveIndex, SEASON_CODE, SEASON_NAME } from './players-data.js';
 import { attachMediaSubmit } from './media-submit.js';
 import { loadPromotions } from './media-promotions.js';
 import { getCurrentCoach } from './coach-login.js';
@@ -432,7 +432,7 @@ function render() {
         ? 'You are running the live draft. Every coach sees this board.'
         : 'Live draft in progress — following the commissioner’s board.')
     : done
-      ? 'Final draft results — Fall 2026.'
+      ? `Final draft results — ${SEASON_NAME}.`
       : !c
         ? 'Log in as a coach to use the board.'
         : 'Sandbox — this board is yours alone. Nothing here affects anyone else.';
@@ -1426,7 +1426,7 @@ function captureBoard() {
     const when = new Date();
     const stamp = when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
       ' @ ' + when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    head.textContent = `CSBC SJV Fall 2026 — Final Draft Board`;
+    head.textContent = `CSBC SJV ${SEASON_NAME} — Final Draft Board`;
     foot.textContent = `${Object.keys(slots).length} picks · completed ${stamp}`;
     head.classList.remove('hidden');
     foot.classList.remove('hidden');
@@ -2110,7 +2110,11 @@ function wireWheel() {
 // side-menu link on every page performs the same check before navigating
 // here at all (see side-menu.js) so a logged-out click never even leaves
 // the current page.
-if (getCurrentCoach()) {
+// Winter 2026-27 tryouts (2026-12-06): Draft Board is PUBLIC to view.
+// Editing still needs a coach login (canEdit() etc.). Set COACH_ONLY back to
+// true to restore the gate.
+const COACH_ONLY = false;
+if (!COACH_ONLY || getCurrentCoach()) {
   init();
 } else {
   document.body.classList.add('coach-gate-active');

@@ -1,5 +1,5 @@
 // coach-login.js — handles coach session (stored in sessionStorage)
-import { getActiveCoaches, TEAMS } from './coaches-config.js';
+import { getActiveCoaches, teamsFor } from './coaches-config.js';
 import { CURRENT_SEASON } from './season-config.js';
 import { getPinOverride, savePinOverride } from './firebase.js';
 
@@ -112,7 +112,10 @@ async function attemptLogin() {
 // gameboard.js's coachDefaultTeam uses (no stored coach->team mapping exists).
 function coachTeam(coachName) {
   const suffix = coachName.replace(/^(Coach|Director)\s+/, '');
-  return TEAMS.find(t => t.replace(/^Team\s+/, '') === suffix) || '';
+  // Roster season, not the schedule season: during Winter tryouts the
+  // schedule pages still show Fall, and a Fall team filter would hide every
+  // Winter player. No teams yet = unfiltered list.
+  return teamsFor(CURRENT_SEASON).find(t => t.replace(/^Team\s+/, '') === suffix) || '';
 }
 
 // ── Change PIN ────────────────────────────────────────────────────────────────

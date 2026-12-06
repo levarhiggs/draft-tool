@@ -18,7 +18,7 @@
 // That's the whole switch — no other file needs editing.
 
 // ── The season the app defaults to ───────────────────────────────────────────
-export const CURRENT_SEASON = '26.3';
+export const CURRENT_SEASON = '26.4';
 
 // Status values:
 //   'active'   — in progress; data is writable
@@ -41,13 +41,37 @@ export const SEASONS = {
     code:        '26.3',
     name:        'Fall 2026',
     longName:    'CSBC SJV Fall 2026',
-    status:      'active',
+    status:      'complete',
     sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0PoVbwQIFlpXHC9EDjRIdi_VlozZ93GnBWEhu3zIZdxWLa2pCz32zlcK0intKWenfnjhmV4ThSXX8/pub?output=csv',
     scheduleCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTyeo0qxHL7dE5wVbSW95lsFUqbFZrVTLVhVPCiWPVlTKNBfKKQZs5eKS9WjuGU7dy1pBjnVOKPG9cL/pub?output=csv',
     photosFolderId: '1xkM8AOWc_tOCwiXJsXVtK3wMWdCbi99Z',
     videosFolderId: '1oTuWp5fC5lVM7csgPt0lPr2_wEPuF2UM',
     // Fall teams/colors aren't assigned until ~1-2 days before the first game
     // (see SEASON_INTAKE_RECONSTRUCTION.md), so team icons still come from 26.2.
+    iconsFolderId:  '1vp_UF_Zk3uKiCJ_6I9pCya7nFveR3_II',
+  },
+
+  // Winter 2026-27 JV Boys, started 2026-12-06 (tryouts day). 84 players,
+  // IDs 01-84 from the director's printed draft list. Name slips and photo
+  // folders carry a "W26-" prefix (W26-07); the app keeps the bare "07"
+  // (sorting and Drive filename matching use the number — players-data.js
+  // strips a W26- prefix off Drive filenames so either naming works).
+  //
+  // sheetCsvUrl: the published "winter-2026-roster" Google Sheet (Levar's
+  // Drive, published 2026-12-06). sheetCsvFallbackUrl: the same roster
+  // committed in this repo, used only if the Sheet fetch fails — so tryouts
+  // never show an empty directory. Late write-ins go in the Sheet (IDs 85+).
+  // Photo/video folders are not created yet — empty ids just mean no media.
+  '26.4': {
+    code:        '26.4',
+    name:        'Winter 2026-27',
+    longName:    'CSBC SJV Winter 2026-27',
+    status:      'active',
+    sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZgfUdSAtPNEDg40Ydcz_sSpXipInoMYabdiraVf8Gx2iOq9IXD_aVH4FyIXOC73qzLeu7KzdTBxPp/pub?gid=0&single=true&output=csv',
+    sheetCsvFallbackUrl: 'winter-2026-roster.csv',
+    scheduleCsvUrl: '',
+    photosFolderId: '',
+    videosFolderId: '',
     iconsFolderId:  '1vp_UF_Zk3uKiCJ_6I9pCya7nFveR3_II',
   },
 };
@@ -58,7 +82,10 @@ export const SEASONS = {
 // Schedules/Gameboard/Standings/Playoffs must keep showing the previous
 // season's completed games rather than rendering empty.
 //
-export const SCHEDULE_SEASON = CURRENT_SEASON;
+// Winter 2026-27 tryouts/draft: roster is 26.4, but there is no Winter
+// schedule yet, so the schedule-driven pages stay on Fall 2026. Flip back to
+// CURRENT_SEASON once the Winter schedule sheet is published.
+export const SCHEDULE_SEASON = '26.3';
 
 // ── Accessors ────────────────────────────────────────────────────────────────
 

@@ -321,7 +321,7 @@ function playerCardHTML(p, isLoggedIn) {
   // Missed-tryout badge: no Fall photo was taken, which is how attendance was
   // determined (see _local/PENDING_ROSTER_CHANGES.md).
   if (isMissedTryout(id)) {
-    badges.push('<span class="player-card-missed" title="Did not attend Fall 2026 tryouts">✕ Missed Tryout</span>');
+    badges.push('<span class="player-card-missed" title="Did not attend tryouts">✕ Missed Tryout</span>');
   }
   const priorHtml = badges.length
     ? `<div class="player-card-badges">${badges.join('')}</div>` : '';

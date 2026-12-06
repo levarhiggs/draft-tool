@@ -80,7 +80,31 @@ async function startPendingBadge(link) {
   }
 }
 
+// ── Temporarily hidden pages ─────────────────────────────────────────────────
+// Winter 2026-27 tryouts (2026-12-06): only Player Directory, Coach Rankings,
+// Draft Board and Playoffs show in the menu. The other pages are NOT deleted
+// and still open by direct URL — this only hides their menu links. To bring
+// one back, remove its file name from this list (or empty the list).
+const HIDDEN_PAGES = [
+  'draft-results.html',
+  'schedules.html',
+  'gameboard.html',
+  'rotations.html',
+  'standings.html',
+  'practice-schedule.html',
+];
+// (Media Inbox stays: it is admin-only and already hidden from everyone else.)
+
+function hideMenuPages() {
+  document.querySelectorAll('#side-menu a.side-menu-link').forEach(a => {
+    const page = (a.getAttribute('href') || '').split(/[?#]/)[0];
+    if (HIDDEN_PAGES.includes(page)) a.classList.add('hidden');
+  });
+}
+
 document.addEventListener('coachChanged', syncAdminLinks);
+document.addEventListener('DOMContentLoaded', hideMenuPages);
+hideMenuPages();
 document.addEventListener('DOMContentLoaded', syncAdminLinks);
 syncAdminLinks();
 
@@ -107,7 +131,10 @@ syncAdminLinks();
   // gets the notice without a page navigation + bounce-back. player.html
   // still gates itself too (see its own coach-only gate) for anyone who
   // reaches the URL directly rather than through this menu.
-  document.getElementById('nav-player-ranking')?.addEventListener('click', e => {
+  // Winter 2026-27 tryouts: Coach Rankings and Draft Board are public to
+  // view, so both click intercepts are off (COACH_ONLY_PAGES false).
+  const COACH_ONLY_PAGES = false;
+  if (COACH_ONLY_PAGES) document.getElementById('nav-player-ranking')?.addEventListener('click', e => {
     if (!getCurrentCoach()) {
       e.preventDefault();
       alert('Coaches must login to view and set player rankings.');
@@ -119,7 +146,7 @@ syncAdminLinks();
   // Unranked, the Random Coach Pick Wheel) has no business being reachable
   // by a logged-out visitor. draft-board.js gates itself too for anyone who
   // reaches the URL directly rather than through this menu.
-  document.getElementById('nav-draft-board')?.addEventListener('click', e => {
+  if (COACH_ONLY_PAGES) document.getElementById('nav-draft-board')?.addEventListener('click', e => {
     if (!getCurrentCoach()) {
       e.preventDefault();
       alert('Coaches must login to view the Draft Board.');

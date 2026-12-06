@@ -90,9 +90,22 @@ export async function fetchPlayers() {
       `No sheetCsvUrl configured for season ${SEASON.code} (${SEASON.name}). ` +
       `Add the published CSV url to season-config.js.`);
   }
-  const res = await fetch(SHEET_CSV_URL);
-  if (!res.ok) throw new Error(`Sheet fetch failed: ${res.status}`);
-  const text = await res.text();
+  let text;
+  try {
+    const res = await fetch(SHEET_CSV_URL);
+    if (!res.ok) throw new Error(`Sheet fetch failed: ${res.status}`);
+    text = await res.text();
+    if (SEASON.sheetCsvFallbackUrl && /^\s*<(?:!doctype|html)/i.test(text)) throw new Error('Sheet returned HTML');
+  } catch (err) {
+    // Season may name a roster CSV committed in the repo as a safety net
+    // (season-config.js sheetCsvFallbackUrl). Not cached, so the next page
+    // load tries the live Sheet again.
+    if (!SEASON.sheetCsvFallbackUrl) throw err;
+    console.warn(`Roster Sheet unavailable (${err.message}); using ${SEASON.sheetCsvFallbackUrl}`);
+    const fb = await fetch(SEASON.sheetCsvFallbackUrl);
+    if (!fb.ok) throw err;
+    return parseCSV(await fb.text());
+  }
   // A sheet that was shared but never "Publish to web"-ed returns an HTML
   // login/preview page, which parseCSV would happily turn into garbage rows
   // instead of erroring. Catch that here rather than showing a broken roster.
@@ -231,7 +244,10 @@ async function listDriveFolder(folderId) {
   }
 }
 
-function stripExtension(f) { return f.replace(/\.[^/.]+$/, '').trim(); }
+// Also drops a season prefix like "W26-" (Winter 2026-27 name slips and
+// photo files are labelled W26-07), so "W26-07.jpg" and "07.jpg" both match
+// player 07. Team icon names never start with a letter+2 digits+dash.
+function stripExtension(f) { return f.replace(/\.[^/.]+$/, '').trim().replace(/^[A-Za-z]\d{2}-(?=\d)/, ''); }
 
 // ── Promoted media override (user-submitted, admin-approved) ─────────────────
 // An admin can promote an approved submission to be a player's profile picture

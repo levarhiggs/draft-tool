@@ -567,7 +567,7 @@ function openBioModal(p) {
     }
   }
   if (isMissedTryout(id)) {
-    badges.push('<span class="player-card-missed" title="Did not attend Fall 2026 tryouts">✕ Missed Tryout</span>');
+    badges.push('<span class="player-card-missed" title="Did not attend tryouts">✕ Missed Tryout</span>');
   }
   const data = live[id];
   const teamName = (coach && data?.team) || p[COL.TEAM] || '';
@@ -851,7 +851,12 @@ if ('serviceWorker' in navigator) {
 // directory instead of an empty ranking list. The side-menu link on every
 // page performs the same check before navigating here at all (see
 // side-menu.js) so a logged-out click never even leaves the current page.
-if (getCurrentCoach()) {
+// Winter 2026-27 tryouts (2026-12-06): Coach Rankings is PUBLIC — anyone can
+// view the list; seed buttons and notes still only render for a logged-in
+// coach (rankingMechanismHTML returns '' without one). The old gate is kept
+// below behind COACH_ONLY so it can be switched back on with one edit.
+const COACH_ONLY = false;
+if (!COACH_ONLY || getCurrentCoach()) {
   init();
 } else {
   // Hide the ranking banner and the sort/filter drawer too, not just the row

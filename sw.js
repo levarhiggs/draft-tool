@@ -1,4 +1,4 @@
-const CACHE = 'csbc-draft-v93';
+const CACHE = 'csbc-draft-v94';
 const SHELL = [
   '/draft-tool/',
   '/draft-tool/index.html',
@@ -61,6 +61,8 @@ const SHELL = [
   '/draft-tool/icon-512.png',
   '/draft-tool/favicon.png',
   '/draft-tool/assets/26.2-champions.jpg',
+  '/draft-tool/assets/26.3-champions.jpg',
+  '/draft-tool/winter-2026-roster.csv',
 ];
 
 self.addEventListener('install', e => {

@@ -137,6 +137,28 @@ export const SLOT_ASSIGNMENTS = {
     '26.3.14': 'PLACEHOLDER-14',
     '26.3.15': 'PLACEHOLDER-15',
   },
+
+  // Winter 2026-27 — PROVISIONAL (2026-12-06, tryouts day). Winter coaches
+  // aren't set yet, so every Fall coach keeps a login for tryout rankings,
+  // plus Director Mike M. Edit this list once the Winter coaches are known;
+  // unassigning a slot is all it takes to remove a login.
+  '26.4': {
+    '26.4.1':  'C002',  // Coach Levar — commissioner
+    '26.4.2':  'C013',  // Director Mike M.
+    '26.4.3':  'C022',  // Coach Ken
+    '26.4.4':  'C011',  // Coach Sedat
+    '26.4.5':  'C019',  // Coach Xavier
+    '26.4.6':  'C021',  // Coach Mason-Jaylen
+    '26.4.7':  'C023',  // Coach Kingston
+    '26.4.8':  'C016',  // Coach Craig
+    '26.4.9':  'C007',  // Coach Humberto
+    '26.4.10': 'C024',  // Coach Micah
+    '26.4.11': 'C015',  // Coach Kevin K.
+    '26.4.12': 'C020',  // Coach David
+    '26.4.13': 'C025',  // Coach Paul
+    '26.4.14': 'PLACEHOLDER-14',
+    '26.4.15': 'PLACEHOLDER-15',
+  },
 };
 
 /** All 15 placeholders, indexed 1-15, for slots not pointed at a real person. */
@@ -384,6 +406,11 @@ const TEAMS_BY_SEASON = {
     'Team Kevin K.',
     'Team David',
     'Team Paul',
+    'Undrafted',
+  ],
+
+  // Winter 2026-27: no teams until the draft.
+  '26.4': [
     'Undrafted',
   ],
 };

@@ -38,11 +38,11 @@ const GAMES = {
   r2_2:    { bracket: 'B', a: { seed: 2 }, b: { from: [7, 10] }, win: 'a', day: 'Thu Nov 19', time: '7:40 PM', gym: 'Gym East' },
   r2_3:    { bracket: 'B', a: { seed: 3 }, b: { from: [6, 11] }, win: 'a', day: 'Thu Nov 19', time: '7:40 PM', gym: 'Gym Middle' },
   r2_4:    { bracket: 'A', a: { seed: 4 }, b: { seed: 5 },       win: 'a', day: 'Thu Nov 19', time: '8:30 PM', gym: 'Gym Middle' },
-  // Semifinals — Mon Nov 30
-  semiA:   { bracket: 'A', a: { from: [1, 8, 9] },  b: { from: [4, 5] },     day: 'Mon Nov 30', time: '6:50 PM', gym: 'Gym Middle' },
-  semiB:   { bracket: 'B', a: { from: [3, 6, 11] }, b: { from: [2, 7, 10] }, day: 'Mon Nov 30', time: '6:50 PM', gym: 'Gym West' },
-  // Championship — Wed Dec 2
-  champ:   { bracket: null, a: { semi: 'A', from: [1, 8, 9, 4, 5] }, b: { semi: 'B', from: [3, 6, 11, 2, 7, 10] }, day: 'Wed Dec 2', time: '6:15 PM', gym: 'Gym Middle' },
+  // Semifinals — Mon Nov 30 — final: Carolina Blue def. Neon Yellow, Lime Shock def. Purple.
+  semiA:   { bracket: 'A', a: { from: [1, 8, 9] },  b: { from: [4, 5] },     win: 'a', day: 'Mon Nov 30', time: '6:50 PM', gym: 'Gym Middle' },
+  semiB:   { bracket: 'B', a: { from: [3, 6, 11] }, b: { from: [2, 7, 10] }, win: 'a', day: 'Mon Nov 30', time: '6:50 PM', gym: 'Gym West' },
+  // Championship — Wed Dec 2 — final: Lime Shock def. Carolina Blue, Fall 2026 champions.
+  champ:   { bracket: null, a: { semi: 'A', from: [1, 8, 9, 4, 5] }, b: { semi: 'B', from: [3, 6, 11, 2, 7, 10] }, win: 'b', day: 'Wed Dec 2', time: '6:15 PM', gym: 'Gym Middle' },
 };
 
 const ROUND_1_GAMES = ['r1_10v7', 'r1_11v6', 'r1_9v8'];
@@ -100,7 +100,9 @@ const live = from => from.filter(s => !ELIM.has(s));
 function resolve(side) {
   if (!side.from) return side;
   const f = live(side.from);
-  if (!side.semi && f.length === 1) return { seed: f[0] };
+  // Once one team is left the slot IS that team — Championship slots too,
+  // now that the semis are played (2026-12-06).
+  if (f.length === 1) return { seed: f[0] };
   return { ...side, from: f };
 }
 
@@ -150,12 +152,12 @@ function arrowHtml(bracket, dir) {
 // Semi slot: the Round 2 host team's logo leads, larger; the teams that could
 // still take the slot sit beside it. Once Round 2 is played the slot shows the
 // team that advanced and who it beat.
-function semiRowHtml(side) {
+function semiRowHtml(side, state = '') {
   if (side.seed != null) {
     const seed = side.seed;
     const beat = ROUND_2_GAMES.map(id => GAMES[id]).find(g => winnerOf(g) === seed);
     return `
-    <div class="pg-semi-row pg-semi-set">
+    <div class="pg-semi-row pg-semi-set ${state ? `pg-semi-${state}` : ''}">
       <div class="pg-semi-logos">${chip(seed, 'pg-chip-lead')}</div>
       <div class="pg-semi-text">
         <div class="pg-semi-who">${teamInfo(seed).name} <span>(${seed})</span></div>
@@ -189,13 +191,27 @@ function semiCardHtml(id, title, cls) {
         <div class="pg-semi-when">${g.day} · ${g.time} · ${g.gym}</div>
       </div>
       <div class="pg-semi-matchup">
-        ${semiRowHtml(g.sides.a)}
-        ${semiRowHtml(g.sides.b)}
+        ${semiRowHtml(g.sides.a, stateOf(g, 'a'))}
+        ${semiRowHtml(g.sides.b, stateOf(g, 'b'))}
       </div>
     </div>`;
 }
 
-function champTeamHtml(side) {
+function champTeamHtml(side, state = '') {
+  if (side.seed != null) {
+    const t = teamInfo(side.seed);
+    const icon = iconUrl(t.name);
+    const cls = state === 'pg-win' ? 'pg-champ-team-win' : state === 'pg-lose' ? 'pg-champ-team-lose' : '';
+    return `
+    <div class="pg-champ-team ${cls}">
+      <div class="pg-champ-team-color">${t.name.toUpperCase()}</div>
+      <div class="pg-champ-team-tile" style="background:${t.hex}">
+        <span class="pg-chip-fallback" style="color:${readableTextColor(t.hex)}">${t.short.charAt(0)}</span>
+        ${icon ? `<img src="${icon}" alt="" loading="lazy" onerror="this.remove()" />` : ''}
+      </div>
+      <div class="pg-champ-team-coach">${state === 'pg-win' ? '&#128081; Champions' : `Seed ${side.seed}`}</div>
+    </div>`;
+  }
   return `
     <div class="pg-champ-team">
       <div class="pg-champ-team-color">TBD</div>
@@ -222,10 +238,17 @@ function roundNote(label, ids) {
   return ` <b>${label}</b>: ${andList(done)} advance; ${open.join(', ')} result to come.`;
 }
 
+function champNote() {
+  const g = GAMES.champ;
+  if (!g.win) return '';
+  return ` <b>Champions: ${teamInfo(winnerOf(g)).name}</b>, def. ${teamInfo(loserOf(g)).name} on ${g.day}.`;
+}
+
 function renderNote() {
   document.getElementById('pg-v2-note').innerHTML =
     `Playoff schedule, <b>Nov 17 to Dec 2</b>. Seeds follow the <b>official final standings</b>.` +
-    roundNote('Round 1', ROUND_1_GAMES) + roundNote('Round 2', ROUND_2_GAMES);
+    roundNote('Round 1', ROUND_1_GAMES) + roundNote('Round 2', ROUND_2_GAMES) +
+    (GAMES.semiA.win && GAMES.semiB.win ? ` <b>Semifinals</b>: ${andList(['semiA', 'semiB'])} advance.` : '') + champNote();
 }
 
 function renderDesktop() {
@@ -266,9 +289,9 @@ function renderDesktop() {
           <div class="pg-champ-label">Championship</div>
           <div class="pg-champ-when">${c.day} · ${c.time} · ${c.gym}</div>
           <div class="pg-champ-matchup">
-            ${champTeamHtml(c.sides.a)}
+            ${champTeamHtml(c.sides.a, stateOf(c, 'a'))}
             <div class="pg-champ-vs">VS</div>
-            ${champTeamHtml(c.sides.b)}
+            ${champTeamHtml(c.sides.b, stateOf(c, 'b'))}
           </div>
         </div>
       </div>
