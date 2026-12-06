@@ -335,10 +335,15 @@ function playerCardHTML(p, isLoggedIn) {
   // The video badge is now the de facto way into a player's media — it opens
   // the gallery/upload sheet whether or not a tryout video exists, because the
   // gallery is where ALL of a player's media lives now, tryout clip included.
+  // 2026-12-06 (Levar): no badge at all when there's no video — the crossed-
+  // out grey ▶ was noise on every tile before tryout clips exist. The media
+  // sheet is still reachable by double-tapping the photo (attachMediaSubmit).
   const video = videoUrl(p);
-  const videoBadge = `<span class="card-video-badge${video ? '' : ' disabled'}"
+  const videoBadge = video
+    ? `<span class="card-video-badge"
           data-action="open-media" data-id="${escHtml(id)}" role="button" tabindex="0"
-          title="${video ? 'Tryout video & photos' : 'Photos & clips'}">▶</span>`;
+          title="Tryout video & photos">▶</span>`
+    : '';
 
   // Phone straight on the tile for a coach's own players — reaching a parent
   // shouldn't cost two taps through a popup. stopPropagation keeps a tap on

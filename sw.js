@@ -1,4 +1,4 @@
-const CACHE = 'csbc-draft-v95';
+const CACHE = 'csbc-draft-v96';
 const SHELL = [
   '/draft-tool/',
   '/draft-tool/index.html',
