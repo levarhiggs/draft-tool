@@ -51,7 +51,7 @@ export const SEASONS = {
     iconsFolderId:  '1vp_UF_Zk3uKiCJ_6I9pCya7nFveR3_II',
   },
 
-  // Winter 2026-27 JV Boys, started 2026-12-06 (tryouts day). 84 players,
+  // Winter 2026-27 JV Boys, started 2026-12-06 (tryouts day). 85 players (85 = Keno Turner, added the same morning),
   // IDs 01-84 from the director's printed draft list. Name slips and photo
   // folders carry a "W26-" prefix (W26-07); the app keeps the bare "07"
   // (sorting and Drive filename matching use the number — players-data.js
@@ -61,7 +61,6 @@ export const SEASONS = {
   // Drive, published 2026-12-06). sheetCsvFallbackUrl: the same roster
   // committed in this repo, used only if the Sheet fetch fails — so tryouts
   // never show an empty directory. Late write-ins go in the Sheet (IDs 85+).
-  // Photo/video folders are not created yet — empty ids just mean no media.
   '26.4': {
     code:        '26.4',
     name:        'Winter 2026-27',
@@ -70,8 +69,11 @@ export const SEASONS = {
     sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZgfUdSAtPNEDg40Ydcz_sSpXipInoMYabdiraVf8Gx2iOq9IXD_aVH4FyIXOC73qzLeu7KzdTBxPp/pub?gid=0&single=true&output=csv',
     sheetCsvFallbackUrl: 'winter-2026-roster.csv',
     scheduleCsvUrl: '',
-    photosFolderId: '',
-    videosFolderId: '',
+    // "CSBC Winter 2026-27 Photos/Videos" in Levar's My Drive (2026-12-06).
+    // Photos seeded with each returning player's latest photo (W26-NN.jpg)
+    // and "No Image Available" placeholders for everyone else.
+    photosFolderId: '1MFCfljenOc_I20zyZI42mVdbEayVeBSC',
+    videosFolderId: '1osN9U1UJNwO-3Yg5pNs0_NGvDkxGQNfa',
     iconsFolderId:  '1vp_UF_Zk3uKiCJ_6I9pCya7nFveR3_II',
   },
 };
@@ -143,4 +145,6 @@ export function cacheKey(base, code = CURRENT_SEASON) {
  * failed photo fetch as an authoritative empty index, which made photos
  * silently vanish until the tab was closed.
  */
-const CACHE_EPOCH = 'v2';
+// v3 (2026-12-06): Winter photo folder went live after an earlier build had
+// cached an empty 26.4 photo index.
+const CACHE_EPOCH = 'v3';

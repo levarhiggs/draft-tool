@@ -153,6 +153,12 @@ export const PLAYER_IDENTITIES = {
     { season: '26.2', id: '92' },
     { season: '26.3', id: '52' },
   ],
+  // Winter list spells him "Keno Turner" (#85, added 2026-12-06).
+  'KENO TURNER': [
+    { season: '26.2', id: '82' },
+    { season: '26.3', id: '85' },
+    { season: '26.4', id: '85' },
+  ],
   'KENO JAMMIE TURNER': [
     { season: '26.2', id: '82' },
     { season: '26.3', id: '85' },
