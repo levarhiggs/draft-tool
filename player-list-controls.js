@@ -21,6 +21,7 @@ import { getCurrentCoach } from './coach-login.js';
 import { saveFavorites, getFavorites } from './firebase.js';
 import { missedTryout } from './tryout-attendance.js';
 import { hasVideoSet } from './video-availability.js';
+import { hasPriorClip } from './prior-clips.js';
 import { teamColorsFor } from './coaches-config.js';
 
 const MISSED_TRYOUT = missedTryout(SEASON_CODE);
@@ -51,7 +52,7 @@ export let searchQuery = '';
 export let favorites = new Set(JSON.parse(sessionStorage.getItem('favorites') || '[]'));
 
 export function isMissedTryout(id) { return MISSED_TRYOUT.has(String(id)); }
-export function isHasVideo(p) { return HAS_VIDEO.has(String(p[COL.ID])) || !!videoUrl(p); }
+export function isHasVideo(p) { return HAS_VIDEO.has(String(p[COL.ID])) || !!videoUrl(p) || hasPriorClip(p[COL.NAME]); }
 
 // ── Favorites ─────────────────────────────────────────────────────────────────
 

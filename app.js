@@ -19,6 +19,7 @@ import {
 } from './player-list-controls.js';
 import { attachMediaSubmit, openMediaSheet } from './media-submit.js';
 import { loadPromotions } from './media-promotions.js';
+import { preloadPriorClips, hasPriorClip } from './prior-clips.js';
 
 /**
  * Attach the media-submit double-tap to every card photo in the grid.
@@ -74,6 +75,9 @@ async function init() {
       // Must resolve BEFORE the first render or promoted photos would flash
       // the Drive original first. Never throws — see media-promotions.js.
       loadPromotions(),
+      // Past-season clip listings, so the ▶ badge also shows for returning
+      // players whose only clips are from earlier seasons. Never throws.
+      preloadPriorClips(),
     ]);
     allPlayers = players;
 
@@ -338,7 +342,9 @@ function playerCardHTML(p, isLoggedIn) {
   // 2026-12-06 (Levar): no badge at all when there's no video — the crossed-
   // out grey ▶ was noise on every tile before tryout clips exist. The media
   // sheet is still reachable by double-tapping the photo (attachMediaSubmit).
-  const video = videoUrl(p);
+  // 2026-12-06 (Levar): ▶ shows whenever ANY clip exists, this season's or a
+  // past season's (prior-clips.js).
+  const video = videoUrl(p) || hasPriorClip(p[COL.NAME]);
   const videoBadge = video
     ? `<span class="card-video-badge"
           data-action="open-media" data-id="${escHtml(id)}" role="button" tabindex="0"

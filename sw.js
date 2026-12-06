@@ -1,4 +1,4 @@
-const CACHE = 'csbc-draft-v97';
+const CACHE = 'csbc-draft-v98';
 const SHELL = [
   '/draft-tool/',
   '/draft-tool/index.html',
@@ -42,6 +42,7 @@ const SHELL = [
   '/draft-tool/media-gallery.html',
   '/draft-tool/media-permissions.js',
   '/draft-tool/media-gallery.js',
+  '/draft-tool/prior-clips.js',
   '/draft-tool/media-page.js',
   '/draft-tool/media-admin.js',
   '/draft-tool/media-config.js',

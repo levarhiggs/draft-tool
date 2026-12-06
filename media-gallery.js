@@ -22,6 +22,7 @@ import {
 import { canRemoveFor, canPromote } from './media-permissions.js';
 import { refreshPromotions } from './media-promotions.js';
 import { getCurrentCoach } from './coach-login.js';
+import { priorTryoutClips } from './prior-clips.js';
 
 /**
  * Render a player's approved media into `container`.
@@ -47,11 +48,14 @@ export async function renderGallery(container, playerId, opts = {}) {
 
   container.innerHTML = `<div class="media-gal-loading">Loading…</div>`;
 
-  let items = [], promotions = {};
+  let items = [], promotions = {}, pastClips = [];
   try {
-    [items, promotions] = await Promise.all([
+    // Past-season tryout clips for returning players (prior-clips.js). It
+    // never throws, so it can't fail the gallery.
+    [items, promotions, pastClips] = await Promise.all([
       getApprovedMedia(playerId),
       getAllPromotions(),
+      player?.name ? priorTryoutClips(player.name) : Promise.resolve([]),
     ]);
   } catch (err) {
     // A gallery failure must never take the page (or the submit sheet) with
@@ -61,7 +65,7 @@ export async function renderGallery(container, playerId, opts = {}) {
     return { count: 0, error: err };
   }
 
-  if (!items.length && !tryoutVideo && !headshotPhoto) {
+  if (!items.length && !tryoutVideo && !headshotPhoto && !pastClips.length) {
     onEmpty?.();
     container.innerHTML = emptyHTML(playerName, compact);
     return { count: 0 };
@@ -96,6 +100,16 @@ export async function renderGallery(container, playerId, opts = {}) {
     });
   }
   tiles.push(...items);
+  // Earlier seasons' tryout clips are appended last, newest season first.
+  // Flagged isTryout so they get the same pinned, iframe-played treatment.
+  pastClips.forEach(c => {
+    tiles.push({
+      id: `__tryout_${c.season}`, isTryout: true, kind: 'video',
+      driveUrl: c.url, playerId, playerName,
+      caption: `${c.seasonName} tryout video`, submitterName: '',
+      badge: c.seasonName,
+    });
+  });
 
   container.innerHTML = `
     <div class="media-gal-grid${compact ? ' compact' : ''}">
@@ -160,7 +174,7 @@ function itemHTML(s, promotions, perm, compact) {
           ? `<img src="${thumb}" alt="" loading="lazy" />`
           : `<span class="media-gal-ph">${isPhoto ? '🏀' : '🎬'}</span>`}
         ${s.isHeadshot ? `<span class="media-gal-badge tryout">Profile</span>` : ''}
-        ${s.isTryout ? `<span class="media-gal-badge tryout">Tryout</span>` : ''}
+        ${s.isTryout ? `<span class="media-gal-badge tryout">${escHtml(s.badge || 'Tryout')}</span>` : ''}
         ${promotedAs === 'photo' ? `<span class="media-gal-badge">Profile</span>` : ''}
         ${promotedAs === 'video' ? `<span class="media-gal-badge">Primary</span>` : ''}
         ${!isPhoto ? `<span class="media-gal-play" aria-hidden="true">▶</span>` : ''}
