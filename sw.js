@@ -1,4 +1,4 @@
-const CACHE = 'csbc-draft-v98';
+const CACHE = 'csbc-draft-v99';
 const SHELL = [
   '/draft-tool/',
   '/draft-tool/index.html',
@@ -16,6 +16,7 @@ const SHELL = [
   '/draft-tool/standings.html',
   '/draft-tool/playoffs.html',
   '/draft-tool/playoffs-26.2.html',
+  '/draft-tool/playoffs-26.3.html',
   '/draft-tool/app.js',
   '/draft-tool/player.js',
   '/draft-tool/player-list-controls.js',
@@ -35,7 +36,9 @@ const SHELL = [
   '/draft-tool/schedule-data.js',
   '/draft-tool/gameboard.js',
   '/draft-tool/standings.js',
-  '/draft-tool/playoffs.js',
+  '/draft-tool/playoffs-26.3.js',
+  '/draft-tool/playoffs-summary.js',
+  '/draft-tool/playoffs-summary.css',
   '/draft-tool/playoffs-26.2.js',
   '/draft-tool/playoffs-seasons.js',
   '/draft-tool/media-admin.html',

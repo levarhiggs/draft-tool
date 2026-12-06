@@ -6,22 +6,23 @@
 // data. playoffs.html is always the CURRENT season — it's what the side
 // menu's Playoffs link opens.
 //
-// ── TO ARCHIVE A SEASON AND START THE NEXT ONE'S BRACKET ─────────────────────
-//   1. git mv playoffs.html -> playoffs-{oldcode}.html, playoffs.js ->
-//      playoffs-{oldcode}.js; point the html's <script> at the renamed js.
-//   2. Pin the renamed js to its own season (see playoffs-26.2.js:
-//      teamColorsFor/teamsFor/fetchScheduleForSeason/getAllScheduleGames
-//      with an explicit code) — the shared defaults follow whatever season is
-//      current and will silently show the NEW season's teams otherwise.
-//   3. Build the new playoffs.html/playoffs.js for the new season.
-//   4. Update PLAYOFF_PAGES below: new season at the top on playoffs.html,
-//      old season pointed at its playoffs-{oldcode}.html.
-//   5. Add the renamed files to sw.js's SHELL and bump its CACHE version.
+// ── TO ARCHIVE A SEASON ──────────────────────────────────────────────────────
+//   playoffs.html is now the "All seasons" summary page (playoffs-summary.js).
+//   1. Give the finished season's bracket its own playoffs-{code}.html and
+//      playoffs-{code}.js, pinned to that season (see playoffs-26.3.js:
+//      teamColorsFor etc. with an explicit code).
+//   2. Add the season to PLAYOFF_PAGES below, right after 'all'.
+//   3. Add its card at the top of SUMMARY in playoffs-summary.js and drop the
+//      oldest card.
+//   4. Add the new files to sw.js's SHELL and bump its CACHE version.
 import { getSeason } from './season-config.js';
 
-// Newest first. The first entry is the default Playoffs page.
+// The first entry is the default Playoffs page: since 2026-12-06 that is the
+// "All seasons" summary cards (playoffs.html + playoffs-summary.js). Each
+// season's full bracket follows, newest first, on its own frozen page.
 export const PLAYOFF_PAGES = [
-  { code: '26.3', page: 'playoffs.html' },
+  { code: 'all',  page: 'playoffs.html', label: 'All seasons' },
+  { code: '26.3', page: 'playoffs-26.3.html' },
   { code: '26.2', page: 'playoffs-26.2.html' },
 ];
 
@@ -45,8 +46,7 @@ export function mountPlayoffSeasonSelect(currentCode) {
   const host = document.getElementById('pg-season-switch');
   if (!host) return;
   const options = PLAYOFF_PAGES.map(p => {
-    const name = getSeason(p.code).name;
-    const label = p === PLAYOFF_PAGES[0] ? `${name} (current)` : name;
+    const label = p.label || getSeason(p.code)?.name || p.code;
     return `<option value="${p.page}" ${p.code === currentCode ? 'selected' : ''}>${label}</option>`;
   }).join('');
   host.innerHTML = `

@@ -1,4 +1,4 @@
-// playoffs.js — CURRENT season's Playoffs page (Fall 2026, season 26.3).
+// playoffs-26.3.js — ARCHIVED Fall 2026 Playoffs page (playoffs-26.3.html), formerly playoffs.js.
 // Older seasons live on their own frozen pages (playoffs-26.2.html …), linked
 // through the Season dropdown — see playoffs-seasons.js for the registry and
 // the steps to archive this page when the next season's bracket starts.

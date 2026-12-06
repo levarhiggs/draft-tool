@@ -82,7 +82,7 @@ async function startPendingBadge(link) {
 
 // ── Temporarily hidden pages ─────────────────────────────────────────────────
 // Winter 2026-27 tryouts (2026-12-06): only Player Directory, Coach Rankings,
-// Draft Board and Playoffs show in the menu. The other pages are NOT deleted
+// Draft Board, Playoffs and Standings show in the menu. The other pages are NOT deleted
 // and still open by direct URL — this only hides their menu links. To bring
 // one back, remove its file name from this list (or empty the list).
 const HIDDEN_PAGES = [
@@ -90,7 +90,6 @@ const HIDDEN_PAGES = [
   'schedules.html',
   'gameboard.html',
   'rotations.html',
-  'standings.html',
   'practice-schedule.html',
 ];
 // (Media Inbox stays: it is admin-only and already hidden from everyone else.)

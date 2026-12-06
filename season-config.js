@@ -63,8 +63,8 @@ export const SEASONS = {
   // never show an empty directory. Late write-ins go in the Sheet (IDs 85+).
   '26.4': {
     code:        '26.4',
-    name:        'Winter 2026-27',
-    longName:    'CSBC SJV Winter 2026-27',
+    name:        'Winter 2026',
+    longName:    'CSBC SJV Winter 2026',
     status:      'active',
     sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZgfUdSAtPNEDg40Ydcz_sSpXipInoMYabdiraVf8Gx2iOq9IXD_aVH4FyIXOC73qzLeu7KzdTBxPp/pub?gid=0&single=true&output=csv',
     sheetCsvFallbackUrl: 'winter-2026-roster.csv',

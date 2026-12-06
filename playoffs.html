@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Playoffs — CSBC SJV Fall 2026</title>
-  <meta property="og:title" content="Playoffs — CSBC SJV Fall 2026" />
-  <meta property="og:description" content="Playoff bracket for the CSBC JVB League 2026 Fall Tournament." />
-  <meta name="description" content="Playoff bracket for the CSBC JVB League 2026 Fall Tournament." />
+  <title>Playoffs — CSBC SJV</title>
+  <meta property="og:title" content="Playoffs — CSBC SJV" />
+  <meta property="og:description" content="CSBC JVB League playoffs: every recent season at a glance." />
+  <meta name="description" content="CSBC JVB League playoffs: every recent season at a glance." />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="manifest" href="manifest.json" />
@@ -15,17 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CSBC Draft" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <style>
-    /* Semifinal results (2026-12-06): loser greyed + struck, winner ticked —
-       same treatment the Round 1/2 cards and Championship tiles use. */
-    .pg-v2 .pg-semi-pg-lose { opacity: 0.5; }
-    .pg-v2 .pg-semi-pg-lose .pg-semi-who { text-decoration: line-through; }
-    .pg-v2 .pg-semi-pg-win .pg-semi-who::after {
-      content: '\2713'; display: inline-flex; align-items: center; justify-content: center;
-      width: 18px; height: 18px; margin-left: 7px; border-radius: 50%;
-      background: var(--clr-success); color: var(--clr-bg); font-size: 0.75rem; font-weight: 900;
-    }
-  </style>
+  <link rel="stylesheet" href="playoffs-summary.css" />
 </head>
 <body>
 
@@ -69,34 +59,19 @@
   </nav>
 
   <main>
-    <!-- pg-v2: Fall 2026 onward. Scopes this page's bracket styles so they
-         never touch the archived Summer page, which shares the pg-* classes. -->
-    <div class="pg-page pg-v2">
-
-      <div class="pg-masthead">
-        <div class="pg-masthead-league">CSBC JVB LEAGUE</div>
-        <div class="pg-masthead-sub">2026 Fall</div>
-        <div class="pg-masthead-tournament">TOURNAMENT</div>
+    <!-- "All seasons" summary cards (playoffs-summary.js), 2026-12-06. Each
+         season's full bracket lives on playoffs-{code}.html, reached from the
+         Season dropdown. -->
+    <div class="ps">
+      <div class="ps-top">
+        <div class="ps-kick">CSBC JVB LEAGUE</div>
+        <h2 class="ps-title">Playoffs <span>at a glance</span></h2>
+        <p class="ps-sub">Recent seasons side by side. Pick a season for its full bracket.</p>
+        <!-- Season dropdown, filled by playoffs-seasons.js -->
+        <div id="pg-season-switch" class="pg-season-switch"></div>
       </div>
-
-      <!-- Season dropdown, filled by playoffs-seasons.js -->
-      <div id="pg-season-switch" class="pg-season-switch"></div>
-
-      <p class="pg-v2-note" id="pg-v2-note"></p>
-
-      <div id="pg-desktop-bracket" class="pg-desktop-bracket"></div>
-      <div id="pg-mobile-ladder" class="pg-mobile-ladder"></div>
-
-      <!-- Fall 2026 champions, added 2026-12-06. Same block as the Summer
-           archive page's (style.css .pg-champions). -->
-      <figure class="pg-champions">
-        <div class="pg-champions-title">2026 Fall Champions</div>
-        <img src="assets/26.3-champions.jpg"
-             alt="Lime Shock, CSBC JVB League Fall 2026 champions, with their trophies"
-             loading="lazy" />
-        <figcaption>&#128081; Lime Shock</figcaption>
-      </figure>
-
+      <div class="ps-shelf" id="ps-shelf"></div>
+      <div class="ps-nav"><button id="ps-prev" aria-label="Previous season">‹ Prev</button><button id="ps-next" aria-label="Next season">Next ›</button></div>
     </div>
   </main>
 
@@ -120,7 +95,7 @@
     </div>
   </div>
 
-  <script type="module" src="playoffs.js"></script>
+  <script type="module" src="playoffs-summary.js"></script>
   <script type="module" src="coach-login.js"></script>
   <script type="module" src="side-menu.js"></script>
   <script>
