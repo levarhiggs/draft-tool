@@ -51,6 +51,73 @@ let allPlayers = [];
 const live = {};
 const unsubs = {};
 
+// ── Guest (not-logged-in) rankings ───────────────────────────────────────────
+// Levar's request (2026-12-07): anyone can rank on this page, so a coach can
+// start right away instead of being stopped by the login step. A guest's
+// seeds/notes live ONLY in this tab's sessionStorage — nothing is written to
+// Firestore until they log in as a coach. sessionStorage (not a plain
+// variable) because Coach Login reloads this page (redirect to ?team=), and
+// the edits must survive that reload so they can be saved under the coach's
+// name right after (see flushGuestDraft). Closing the tab drops them.
+//   guestDraft[id] = { seed, modifier, rankTouched, note, noteTouched }
+// A flush only ever SAVES what the guest set; it never deletes a ranking or
+// note the coach saved earlier (a guest "clear" just drops the local entry).
+const GUEST_KEY = 'draft_tool_guest_rankings';
+const AFTER_LOGIN_KEY = 'draft_tool_guest_after_login';
+let guestDraft = (() => {
+  try { return JSON.parse(sessionStorage.getItem(GUEST_KEY)) || {}; } catch { return {}; }
+})();
+function saveGuestDraft() {
+  // Drop entries that no longer hold anything worth saving.
+  for (const [id, g] of Object.entries(guestDraft)) {
+    if (!g.rankTouched && !g.noteTouched) delete guestDraft[id];
+  }
+  if (Object.keys(guestDraft).length) sessionStorage.setItem(GUEST_KEY, JSON.stringify(guestDraft));
+  else sessionStorage.removeItem(GUEST_KEY);
+}
+function guestEntry(id) { return guestDraft[id] || (guestDraft[id] = {}); }
+function guestChangeCount() { return Object.keys(guestDraft).length; }
+function hasUnsavedGuestChanges() { return !getCurrentCoach() && guestChangeCount() > 0; }
+
+/** Called right after a coach logs in (page reload): save every guest edit
+ *  under that coach's name, then forget it. Failed rows stay in the draft. */
+async function flushGuestDraft(coach) {
+  const entries = Object.entries(guestDraft);
+  if (!entries.length) return;
+  const failed = {};
+  let saved = 0;
+  for (const [id, g] of entries) {
+    try {
+      if (g.rankTouched && g.seed != null) await saveRanking(id, coach.name, g.seed, g.modifier ?? null);
+      const text = (g.note || '').trim();
+      if (g.noteTouched && text) await saveNote(id, coach.name, text);
+      saved++;
+    } catch (err) {
+      console.error('Could not save guest ranking for', id, err);
+      failed[id] = g;
+    }
+  }
+  guestDraft = failed;
+  saveGuestDraft();
+  const nFailed = Object.keys(failed).length;
+  showToast(nFailed
+    ? `Saved ${saved} player${saved === 1 ? '' : 's'}; ${nFailed} could not be saved — please re-check them.`
+    : `Saved your rankings for ${saved} player${saved === 1 ? '' : 's'}.`, !!nFailed);
+}
+
+function showToast(text, isError) {
+  const el = document.createElement('div');
+  el.className = 'guest-toast' + (isError ? ' guest-toast-error' : '');
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), isError ? 8000 : 4000);
+}
+
+/** Open the shared Coach Login modal (coach-login.js owns it). */
+function openCoachLogin() {
+  document.getElementById('btn-login')?.click();
+}
+
 async function init() {
   try {
     // loadPromotions() must resolve before the first render: photoUrl() reads
@@ -92,6 +159,18 @@ async function init() {
     wireModals();
     wireInstructionsModal();
     subscribeAll();
+    wireGuestLeaveGuard();
+
+    // Logged in with guest edits waiting = this is the reload right after
+    // Coach Login. Save them now under the coach's name, then continue to
+    // wherever the coach was heading when the leave prompt stopped them.
+    const loggedIn = getCurrentCoach();
+    if (loggedIn) {
+      await flushGuestDraft(loggedIn);
+      const next = sessionStorage.getItem(AFTER_LOGIN_KEY);
+      sessionStorage.removeItem(AFTER_LOGIN_KEY);
+      if (next && !guestChangeCount()) { setTimeout(() => { window.location.href = next; }, 1200); return; }
+    }
 
     document.addEventListener('coachChanged', () => {
       renderList();
@@ -244,10 +323,8 @@ function rowHTML(p, isLoggedIn) {
     ? `<button class="rank-row-video-btn" data-action="video" title="Photos &amp; clips">▶<span>VIDEO</span></button>`
     : `<button class="rank-row-video-btn no-tryout" data-action="video" title="Photos &amp; clips">▶<span>MEDIA</span></button>`;
 
-  const rankingHtml = isLoggedIn ? rankingMechanismHTML(p) : `
-    <div class="coach-panel-locked rank-row-locked">
-      Log in as a coach to submit rankings and notes.
-    </div>`;
+  // Guests get the same seed buttons + notes, kept locally (see guestDraft).
+  const rankingHtml = rankingMechanismHTML(p);
 
   return `
     <div class="rank-row" id="player-row-${cssId(id)}" data-id="${escHtml(id)}">
@@ -279,13 +356,26 @@ function rowHTML(p, isLoggedIn) {
 function rankingMechanismHTML(p) {
   const id    = String(p[COL.ID]);
   const coach = getCurrentCoach();
-  if (!coach) return '';
 
-  const data = live[id] || { rankings: {}, modifiers: {}, notes: {}, team: '' };
-  const { seed: savedSeed, modifier: savedModifier } = decodeRanking(
-    data.rankings[coach.name] ?? null, data.modifiers, coach.name
-  );
-  const myNote = data.notes[coach.name] ?? '';
+  let savedSeed, savedModifier, myNote;
+  if (coach) {
+    const data = live[id] || { rankings: {}, modifiers: {}, notes: {}, team: '' };
+    ({ seed: savedSeed, modifier: savedModifier } = decodeRanking(
+      data.rankings[coach.name] ?? null, data.modifiers, coach.name
+    ));
+    myNote = data.notes[coach.name] ?? '';
+  } else {
+    const g = guestDraft[id] || {};
+    savedSeed = g.seed ?? null;
+    savedModifier = g.modifier ?? null;
+    myNote = g.note ?? '';
+  }
+
+  const guestNoteHtml = coach ? '' : `
+    <div class="guest-unsaved-note" data-role="guest-note">
+      ⚠ Not saved — <button class="btn-link guest-login-link" data-action="guest-login">log in as a coach</button>
+      to save your rankings.
+    </div>`;
 
   const seedButtons = [1,2,3,4,5,6,7,8].map(n => `
     <button class="seed-btn${savedSeed === n ? ' selected' : ''}" data-seed="${n}">${n}</button>
@@ -294,7 +384,7 @@ function rankingMechanismHTML(p) {
     <button class="mod-btn${savedModifier === m ? ' selected' : ''}" data-mod="${m}">${m}</button>
   `).join('');
 
-  return `
+  return `${guestNoteHtml}
     <div class="seed-section">
       <div class="seed-label">Seed</div>
       <div class="seed-buttons">
@@ -382,19 +472,50 @@ function wireMechanism(p) {
   const row = document.getElementById(`player-row-${cssId(id)}`);
   const mech = row?.querySelector('[data-role="mechanism"]');
   const coach = getCurrentCoach();
-  if (!mech || !coach) return;
+  if (!mech) return;
 
-  const data = live[id] || { rankings: {}, modifiers: {} };
-  let { seed: selectedSeed, modifier: selectedModifier } = decodeRanking(
-    data.rankings[coach.name] ?? null, data.modifiers, coach.name
-  );
+  let selectedSeed, selectedModifier;
+  if (coach) {
+    const data = live[id] || { rankings: {}, modifiers: {} };
+    ({ seed: selectedSeed, modifier: selectedModifier } = decodeRanking(
+      data.rankings[coach.name] ?? null, data.modifiers, coach.name
+    ));
+  } else {
+    const g = guestDraft[id] || {};
+    selectedSeed = g.seed ?? null;
+    selectedModifier = g.modifier ?? null;
+  }
 
   mech.querySelector('[data-action="notes"]')
     ?.addEventListener('click', () => openNotesModal(p));
+  mech.querySelector('[data-action="guest-login"]')
+    ?.addEventListener('click', openCoachLogin);
 
   const status = mech.querySelector('[data-role="save-status"]');
 
+  // Guest: keep it local and say so — never touches Firestore.
+  const showGuestStatus = () => {
+    status.style.color = 'var(--clr-warning, #e0a800)';
+    status.textContent = 'Not saved — log in as a coach to save';
+  };
+
   const commitRanking = async () => {
+    if (!coach) {
+      const g = guestEntry(id);
+      g.modifier = selectedModifier;
+      if (selectedSeed !== null) { g.seed = selectedSeed; g.rankTouched = true; }
+      saveGuestDraft();
+      // Show/hide the "Clear my seed" link to match, like a coach's live re-render.
+      if (selectedSeed !== null && !mech.querySelector('[data-role="clear-seed"]')) {
+        mech.innerHTML = rankingMechanismHTML(p);
+        wireMechanism(p);
+        mech.querySelector('[data-role="save-status"]').style.color = 'var(--clr-warning, #e0a800)';
+        mech.querySelector('[data-role="save-status"]').textContent = 'Not saved — log in as a coach to save';
+        return;
+      }
+      showGuestStatus();
+      return;
+    }
     if (selectedSeed === null) return;
     status.style.color = 'var(--clr-muted)';
     status.textContent = 'Saving…';
@@ -430,6 +551,14 @@ function wireMechanism(p) {
   mech.querySelector('[data-role="clear-seed"]')?.addEventListener('click', async () => {
     selectedSeed = null;
     selectedModifier = null;
+    if (!coach) {
+      const g = guestEntry(id);
+      delete g.seed; delete g.modifier; g.rankTouched = false;
+      saveGuestDraft();
+      mech.innerHTML = rankingMechanismHTML(p);
+      wireMechanism(p);
+      return;
+    }
     status.style.color = 'var(--clr-muted)';
     status.textContent = 'Clearing…';
     try {
@@ -447,6 +576,14 @@ function wireMechanism(p) {
   if (noteInput) {
     let saveTimer = null;
     noteInput.addEventListener('input', () => {
+      if (!coach) {
+        const g = guestEntry(id);
+        g.note = noteInput.value;
+        g.noteTouched = !!noteInput.value.trim();
+        saveGuestDraft();
+        showGuestStatus();
+        return;
+      }
       clearTimeout(saveTimer);
       status.style.color = 'var(--clr-muted)';
       status.textContent = 'Typing…';
@@ -838,6 +975,68 @@ function wireModals() {
   });
 }
 
+// ── Leave-page guard for unsaved guest rankings ─────────────────────────────
+// In-page links (menu, "← Directory", etc.) get our own prompt, which can
+// offer Coach Login. Closing the tab / typing a URL / Back can only get the
+// browser's built-in "Leave site?" box — browsers don't allow custom
+// buttons there.
+
+let leavingConfirmed = false;
+
+function wireGuestLeaveGuard() {
+  window.addEventListener('beforeunload', e => {
+    if (leavingConfirmed || !hasUnsavedGuestChanges()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
+  document.addEventListener('click', e => {
+    if (!hasUnsavedGuestChanges()) return;
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openLeaveModal(a.href);
+  }, true);
+
+  const modal = document.getElementById('modal-guest-leave');
+  if (!modal) return;
+  const close = () => modal.classList.add('hidden');
+  document.getElementById('btn-guest-leave-stay')?.addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.getElementById('btn-guest-leave-login')?.addEventListener('click', () => {
+    if (modal.dataset.href) sessionStorage.setItem(AFTER_LOGIN_KEY, modal.dataset.href);
+    close();
+    openCoachLogin();
+  });
+  document.getElementById('btn-guest-leave-discard')?.addEventListener('click', () => {
+    guestDraft = {};
+    saveGuestDraft();
+    leavingConfirmed = true;
+    window.location.href = modal.dataset.href || 'directory.html';
+  });
+
+  // Backing out of the login box cancels the "save, then go on" plan, so a
+  // later ordinary login doesn't unexpectedly whisk them off this page.
+  const forgetDestination = () => sessionStorage.removeItem(AFTER_LOGIN_KEY);
+  document.getElementById('btn-login-cancel')?.addEventListener('click', forgetDestination);
+  document.getElementById('modal-login')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) forgetDestination();
+  });
+}
+
+function openLeaveModal(href) {
+  const modal = document.getElementById('modal-guest-leave');
+  if (!modal) { if (confirm('Your rankings are not saved. Leave anyway?')) { leavingConfirmed = true; window.location.href = href; } return; }
+  const n = guestChangeCount();
+  document.getElementById('guest-leave-count').textContent =
+    `${n} player${n === 1 ? '' : 's'}`;
+  modal.dataset.href = href;
+  modal.classList.remove('hidden');
+}
+
 // ── Service worker registration ───────────────────────────────────────────────
 
 if ('serviceWorker' in navigator) {
@@ -855,6 +1054,8 @@ if ('serviceWorker' in navigator) {
 // view the list; seed buttons and notes still only render for a logged-in
 // coach (rankingMechanismHTML returns '' without one). The old gate is kept
 // below behind COACH_ONLY so it can be switched back on with one edit.
+// 2026-12-07: guests can now also tap seeds and write notes; those stay in
+// this tab only (guestDraft) until they log in — see the guest section up top.
 const COACH_ONLY = false;
 if (!COACH_ONLY || getCurrentCoach()) {
   init();

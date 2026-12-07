@@ -8,6 +8,23 @@
   <meta property="og:description" content="Player directory and rankings for CSBC SJV Winter 2026 draft." />
   <meta name="description" content="Player directory and rankings for CSBC SJV Winter 2026 draft." />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Guest (not logged in) ranking — see player.js guestDraft */
+    .guest-unsaved-note {
+      font-size: 0.8rem; line-height: 1.35; margin: 0 0 6px;
+      padding: 4px 8px; border-radius: 6px;
+      background: rgba(224, 168, 0, 0.12); color: #e0a800;
+      border: 1px solid rgba(224, 168, 0, 0.35);
+    }
+    .guest-unsaved-note .guest-login-link { display: inline; font-size: inherit; line-height: inherit; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; color: inherit; text-decoration: underline; font-weight: 600; }
+    .guest-leave-actions { flex-wrap: wrap; gap: 8px; }
+    .guest-toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2000;
+      background: #1e7e34; color: #fff; padding: 10px 16px; border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4); font-size: 0.9rem; max-width: 90vw; text-align: center;
+    }
+    .guest-toast-error { background: #b02a37; }
+  </style>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f1117" />
@@ -238,6 +255,21 @@
       <div class="modal-actions">
         <button id="btn-login-cancel" class="btn-secondary">Cancel</button>
         <button id="btn-login-submit" class="btn-primary">Log In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved guest rankings: leave-page prompt (player.js wireGuestLeaveGuard) -->
+  <div id="modal-guest-leave" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2>Your rankings aren't saved</h2>
+      <p>You ranked <strong id="guest-leave-count">0 players</strong> without logging in.
+        If you leave now, those changes will be lost.</p>
+      <p>Log in as a coach to save them first.</p>
+      <div class="modal-actions guest-leave-actions">
+        <button id="btn-guest-leave-discard" class="btn-secondary">Leave without saving</button>
+        <button id="btn-guest-leave-stay" class="btn-secondary">Keep ranking</button>
+        <button id="btn-guest-leave-login" class="btn-primary">Log in &amp; save</button>
       </div>
     </div>
   </div>
