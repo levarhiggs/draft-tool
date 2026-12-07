@@ -14,6 +14,12 @@ export const MISSED_TRYOUT_BY_SEASON = {
     '47', '52', '64', '72', '74', '76',
     '78', '80', '86',
   ]),
+  // Winter 2026 (12/6 tryouts): Levar's list of 14 no-show name slips,
+  // cross-checked against the 15 players with no Winter photo (#63 attended).
+  '26.4': new Set([
+    '08', '22', '28', '29', '30', '32', '34',
+    '38', '41', '59', '72', '77', '81', '84',
+  ]),
 };
 
 /** Ids that missed tryouts in the given season (empty set if unknown). */

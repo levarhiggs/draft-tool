@@ -704,7 +704,7 @@ function openBioModal(p) {
     }
   }
   if (isMissedTryout(id)) {
-    badges.push('<span class="player-card-missed" title="Did not attend tryouts">✕ Missed Tryout</span>');
+    badges.push('<span class="player-card-missed" title="Did not attend tryouts">✕ No-show</span>');
   }
   const data = live[id];
   const teamName = (coach && data?.team) || p[COL.TEAM] || '';
