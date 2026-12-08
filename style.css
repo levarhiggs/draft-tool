@@ -6477,7 +6477,12 @@ body.bd-open { overflow: hidden; }
    (0.5in margins). Sizes are in em off .dbp-page's font-size, which
    printPool() steps down from 10pt until the sheet fits the page with no
    name cut mid-word (and zooms out as a last resort). */
-.pool-print-btn { margin-left: auto; }
+.pool-print-btn { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; background: #f5b301; color: #1a1300; border: none; border-radius: 8px; padding: 9px 18px; font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.02em; cursor: pointer; box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.25), 0 2px 8px rgba(0, 0, 0, 0.35); }
+.pool-print-btn:hover { background: #ffc629; box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.4), 0 2px 10px rgba(0, 0, 0, 0.4); }
+.pool-print-btn:active { transform: translateY(1px); }
+/* Pre-draft layout (Levar 12/8, temporary): Unranked, then Draft Pool, then
+   the snake board last. Delete this rule to put the board back on top. */
+#db-content > .board-panel { order: 10; }
 #db-print-sheet { display: none; }
 #db-print-sheet.measuring { display: block; position: absolute; left: -20000px; top: 0; visibility: hidden; }
 @media print {
