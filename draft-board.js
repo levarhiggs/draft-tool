@@ -76,6 +76,32 @@ const coach = () => getCurrentCoach();
 const isAdmin = () => { const c = coach(); return !!c && TEAM_ADMINS.includes(c.name); };
 const myPersonId = () => coach()?.personId || personByName(coach()?.name)?.id || null;
 
+// ── Guest (logged-out) seeds ────────────────────────────────────────────────
+// Levar 12/8: the pool works like Coach Rankings — anyone can rank, nothing
+// is saved until they log in. Shares player.js's sessionStorage draft (same
+// key, same { seed, modifier, rankTouched } shape), so a guest's seeds show
+// on both pages. Coach Login sends the coach to player.html, which saves the
+// draft under their name (flushGuestDraft) and then follows AFTER_LOGIN_KEY
+// back here (set when Log In is pressed on this page with guest seeds).
+const GUEST_KEY = 'draft_tool_guest_rankings';
+const AFTER_LOGIN_KEY = 'draft_tool_guest_after_login';
+function loadGuestDraft() {
+  try { return JSON.parse(sessionStorage.getItem(GUEST_KEY)) || {}; } catch { return {}; }
+}
+function guestSeedRec(id) {
+  const g = loadGuestDraft()[id];
+  return g && g.rankTouched && g.seed != null ? g : null;
+}
+function saveGuestSeed(id, tier, mod) {
+  const d = loadGuestDraft();
+  const g = d[id] || (d[id] = {});
+  g.seed = tier;
+  g.modifier = mod && mod !== 'Reg' ? mod : null;
+  g.rankTouched = true;
+  sessionStorage.setItem(GUEST_KEY, JSON.stringify(d));
+}
+const guestHasChanges = () => !coach() && Object.values(loadGuestDraft()).some(g => g.rankTouched);
+
 /**
  * Is this board column the logged-in coach's own?
  *
@@ -97,6 +123,7 @@ function isMyColumn(personId) {
  * admin. Finished = the published result, read-only for everyone — it's the
  * season's record now, and a stray drag shouldn't be able to rewrite it.
  */
+const poolIsVisible = () => isAdmin() || !draftFinished();
 const canEdit = () => !!coach() && !draftFinished() && (!isLive || isAdmin());
 
 // ── Seeds ────────────────────────────────────────────────────────────────────
@@ -163,13 +190,20 @@ function adminSeedOf(id) {
   return admin ? Number(d.rankings[admin]) : null;
 }
 function mySeedOf(id) {
-  const c = coach(); const d = live[id];
+  const c = coach();
+  if (!c) {
+    const g = guestSeedRec(id);
+    return g ? Math.round((g.seed + MOD_OFFSET[g.modifier || 'Reg']) * 10) / 10 : null;
+  }
+  const d = live[id];
   if (!c || !d || !d.rankings) return null;
   const v = d.rankings[c.name];
   return v == null ? null : Number(v);
 }
 function myModOf(id) {
-  const c = coach(); const d = live[id];
+  const c = coach();
+  if (!c) return guestSeedRec(id)?.modifier || null;
+  const d = live[id];
   if (!c || !d) return null;
   const { modifier } = decodeRanking(d.rankings?.[c.name] ?? null, d.modifiers, c.name);
   return modifier;
@@ -326,7 +360,7 @@ async function init() {
       favorites = cc ? new Set(await getFavorites(cc.name).catch(() => [])) : new Set();
       // Logging out of Split would leave the view stuck on a button that's
       // no longer there to switch away from.
-      if (!cc && view === 'split') setView('photos');
+      if (view === 'split' && !poolIsVisible()) setView('photos');
       await switchMode();
       render();
     });
@@ -418,7 +452,17 @@ function render() {
   // draft is over — nobody is in the pool. Admin-only for the rest of the
   // season so the commissioner can still look; hidden (never removed) for
   // everyone else, so next season brings them straight back.
-  const poolVisible = !!c && isAdmin();
+  // Levar 12/8: open to everyone (guests rank unsaved, like Coach Rankings)
+  // until the draft is over.
+  const poolVisible = poolIsVisible();
+  // Composite is the coaches' group number — logged-in only, same as on
+  // Coach Rankings. Guests stay on Personal.
+  if (!c && poolMode === 'composite') {
+    poolMode = 'personal';
+    ['composite', 'personal'].forEach(k =>
+      el('pmode-' + k).setAttribute('aria-pressed', String(k === 'personal')));
+  }
+  el('pmode-composite').classList.toggle('hidden', !c);
   el('pool-panel').classList.toggle('hidden', !poolVisible);
   // Split exists to show the board and the pool together; with the pool
   // hidden it's just Photos with extra steps, so it goes too.
@@ -613,7 +657,6 @@ function renderUnranked() {
   track.innerHTML = '';
   // Logged out, there's no "your ranking" for an unranked player to be
   // missing from — the strip is a ranking tool, so it isn't shown at all.
-  if (!coach()) { shell.classList.add('hidden'); return; }
   const placed = placedIds();
   const list = allPlayers.filter(p => {
     const id = String(p[COL.ID]);
@@ -641,12 +684,15 @@ function renderUnranked() {
 // Composite mode is read-only for everyone, always -- it's a view of the
 // group's number, not anyone's personal input. Personal mode follows the
 // existing live-draft freeze (only the commissioner edits while live).
-const canEditSeeds = () => poolMode === 'personal' && !!coach() && (!isLive || isAdmin());
+const canEditSeeds = () => poolMode === 'personal' && (coach() ? (!isLive || isAdmin()) : !isLive);
 
 function renderPool() {
   el('pool-sub').textContent = poolMode === 'composite'
     ? 'Composite — read-only group ranking'
-    : 'Personal — your own seed, editable';
+    : coach()
+      ? 'Personal — your own seed, editable'
+      : 'Not logged in — rank away, but nothing is saved until you log in as a coach';
+  el('pool-sub').classList.toggle('guest-unsaved', !coach() && guestHasChanges());
 
   const entry = el('pool-entry');
   entry.innerHTML = '';
@@ -734,11 +780,11 @@ function poolCard(p, placed) {
     ? `<div class="pmeta"><span class="drafted-tag">DRAFTED</span></div>`
     : poolMode === 'composite'
       ? `<div class="pmeta pmeta-composite"><span class="comp-only-val">${comp != null ? comp.toFixed(1) : '—'}</span></div>`
-      : `<div class="rank-head"><span>Your Rank</span><span>Composite</span></div>` +
+      : `<div class="rank-head"><span>Your Rank</span>${coach() ? '<span>Composite</span>' : ''}</div>` +
         `<div class="rank-vals">` +
           `<span class="mine-val">${mine != null ? mine.toFixed(1) : '—'}` +
             `<button class="mod" data-mod-btn="${mod}">${mod}</button></span>` +
-          `<span class="comp-val">${comp != null ? comp.toFixed(1) : '—'}</span>` +
+          (coach() ? `<span class="comp-val">${comp != null ? comp.toFixed(1) : '—'}</span>` : '') +
         `</div>`;
 
   // Pool cards have no drafted team yet, so the hierarchy's top tier (team
@@ -1029,8 +1075,17 @@ function wireLightboxSwipe() {
 // ── Seeding ──────────────────────────────────────────────────────────────────
 async function setSeed(id, tier, mod, announce = true) {
   const c = coach();
-  if (!c || !canEditSeeds()) return;
+  if (!canEditSeeds()) return;
   const m = mod || myModOf(id) || 'Reg';
+  if (!c) {
+    saveGuestSeed(id, tier, m);
+    render();
+    if (announce) {
+      const name = byId(id)?.[COL.NAME] || `#${id}`;
+      toast(`${name} → ${tier}${m !== 'Reg' ? ' ' + m : ''}`, 'Not saved — log in as a coach to save');
+    }
+    return;
+  }
   try {
     await saveRanking(id, c.name, tier, m === 'Reg' ? null : m);
     if (announce) {
@@ -1064,7 +1119,8 @@ async function cycleMod(id) {
     pinTimers.delete(id);
     toast(`${byId(id)?.[COL.NAME]} moved to column ${after}`, next);
   } else {
-    toast(`Saved: ${byId(id)?.[COL.NAME] || id} → ${tier} ${next}`, 'Your ranking is updated');
+    toast(`${coach() ? 'Saved: ' : ''}${byId(id)?.[COL.NAME] || id} → ${tier} ${next}`,
+      coach() ? 'Your ranking is updated' : 'Not saved — log in as a coach to save');
   }
 }
 
@@ -1088,7 +1144,8 @@ async function trySeedEntry(tier, inp, forced = false) {
   if (landed != null && landed !== tier) {
     toast(`${p[COL.NAME]} seeded ${tier}`, `Composite puts them in column ${landed}`);
   } else {
-    toast(`${p[COL.NAME]} → seed ${tier}`, wasUnranked ? 'Moved out of Unranked' : '');
+    toast(`${p[COL.NAME]} → seed ${tier}`,
+      !coach() ? 'Not saved — log in as a coach to save' : wasUnranked ? 'Moved out of Unranked' : '');
   }
 }
 
@@ -1624,6 +1681,30 @@ function closeDialog() { el('scrim').classList.add('hidden'); dlgOk = null; dlgC
 
 function wireStatic() {
   el('dlg-ok').addEventListener('click', () => { const f = dlgOk; closeDialog(); if (f) f(); });
+  // Guest seeds live in this tab only. Moving to another page of the app
+  // keeps them (sessionStorage); closing the tab doesn't — warn on that.
+  // Logging in from here with guest seeds: Coach Login goes to player.html,
+  // which saves them, then comes back here (player.js reads AFTER_LOGIN_KEY).
+  const comeBackAfterLogin = () => {
+    if (guestHasChanges()) sessionStorage.setItem(AFTER_LOGIN_KEY, 'draft-board.html');
+  };
+  // Document-level capture so this runs before coach-login.js's own handlers.
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('#btn-login-submit')) comeBackAfterLogin();
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'login-pin') comeBackAfterLogin();
+  }, true);
+  let inAppNav = false;
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (a && !a.target && !/^(https?:)?\/\//.test(a.getAttribute('href'))) inAppNav = true;
+  }, true);
+  window.addEventListener('beforeunload', e => {
+    if (inAppNav || !guestHasChanges()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
   el('dlg-cancel').addEventListener('click', () => { const f = dlgCancel; closeDialog(); if (f) f(); });
   el('scrim').addEventListener('click', e => { if (e.target === el('scrim')) closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
@@ -1672,6 +1753,14 @@ function wireStatic() {
 
   ['composite', 'personal'].forEach(m =>
     el('pmode-' + m).addEventListener('click', () => setPoolMode(m)));
+  // Print follows the tile-style toggle: Names → names only, Photos → with
+  // photos, Split → ask (Levar 12/8).
+  el('pool-print').addEventListener('click', () => {
+    if (view === 'names') return printPool(false);
+    if (view === 'photos') return printPool(true);
+    showDialog('Print Draft Pool', 'Print with player photos, or names only?',
+      () => printPool(true), 'With photos', 'Names only', '', () => printPool(false));
+  });
 
   window.addEventListener('resize', renderArrows);
   window.addEventListener('resize', updateStickyOffset);
@@ -1707,7 +1796,7 @@ function setView(v) {
   // Split shows board + pool side by side. With the pool hidden for
   // non-admins that's a two-pane layout with one empty pane, so fall back to
   // Photos — including for anyone who was already in Split when this landed.
-  if (v === 'split' && !(coach() && isAdmin())) v = 'photos';
+  if (v === 'split' && !poolIsVisible()) v = 'photos';
   view = v;
   ['names', 'photos', 'split'].forEach(k =>
     el('view-' + k).setAttribute('aria-pressed', String(k === v)));
@@ -1729,6 +1818,129 @@ function setPoolMode(m) {
   pinTimers.forEach(t => clearTimeout(t.timer));
   pinTimers.clear();
   render();
+}
+
+// ── Print the Draft Pool ─────────────────────────────────────────────────────
+// One landscape letter page, black and white: the 8 seed columns as they are
+// in whichever view is toggled (Personal or Composite), then every player who
+// has no seed in that view, by ID. Built as its own compact sheet rather than
+// printing the on-screen cards, then scaled down if it would run past the
+// page. The page is kept inside 10in x 7.5in (0.5in margins) so it also fits
+// an 8x10 sheet's printable area.
+const PRINT_H_IN = 7.5;
+
+async function printPool(withPhotos = false) {
+  const sheet = el('db-print-sheet');
+  sheet.innerHTML = poolPrintHTML(withPhotos);
+  // Photos must be loaded before printing or they come out blank. Give up
+  // waiting after a few seconds — a missing face beats a stuck button.
+  const imgs = [...sheet.querySelectorAll('img')];
+  if (imgs.length) {
+    sheet.classList.add('measuring');
+    await Promise.race([
+      Promise.all(imgs.map(i => i.decode().catch(() => {}))),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    sheet.classList.remove('measuring');
+  }
+
+  // Use the biggest text that fits the page with every name whole (names
+  // wrap only between words); if even the smallest runs long (a very
+  // lopsided column), zoom the whole sheet out.
+  const page = sheet.querySelector('.dbp-page');
+  sheet.classList.add('measuring');
+  const maxH = PRINT_H_IN * 96;     // CSS px per inch
+  let fits = false;
+  for (let pt = 10; pt >= 6; pt -= 0.5) {
+    page.style.fontSize = pt + 'pt';
+    const clipped = [...page.querySelectorAll('.dbp-name')].some(n => n.scrollWidth > n.clientWidth + 1);
+    if (page.scrollHeight <= maxH && !clipped) { fits = true; break; }
+  }
+  if (!fits) page.style.zoom = String(Math.floor((maxH / page.scrollHeight) * 1000) / 1000);
+  sheet.classList.remove('measuring');
+
+  let pageStyle = el('db-print-page');
+  if (!pageStyle) {
+    pageStyle = document.createElement('style');
+    pageStyle.id = 'db-print-page';
+    pageStyle.textContent = '@page { size: letter landscape; margin: 0.5in; }';
+    document.head.appendChild(pageStyle);
+  }
+  document.body.classList.add('db-printing');
+  window.addEventListener('afterprint', endPoolPrint, { once: true });
+  window.print();
+}
+
+function endPoolPrint() {
+  document.body.classList.remove('db-printing');
+  el('db-print-page')?.remove();
+  el('db-print-sheet').innerHTML = '';
+}
+
+function poolPrintHTML(withPhotos = false) {
+  const personal = poolMode === 'personal';
+  const face = p => {
+    if (!withPhotos) return '';
+    const url = photoUrl(p);
+    return url ? `<img class="dbp-ava" src="${url}" alt="" />` : '<span class="dbp-ava dbp-ava-empty"></span>';
+  };
+  const placed = placedIds();
+  const c = coach();
+  const when = new Date();
+  const stamp = when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
+    ' · ' + when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const viewLabel = personal
+    ? (c ? `Personal ranking — ${escHtml(c.name)}` : 'Personal ranking (not logged in — not saved)')
+    : 'Composite ranking (average of all coaches)';
+  const fmt = v => (v == null ? '—' : Number(v).toFixed(1));
+
+  let ranked = 0;
+  const cols = [];
+  for (let t = 1; t <= SPOTS; t++) {
+    const inTier = allPlayers
+      .filter(p => tierOf(String(p[COL.ID])) === t)
+      .sort((a, b) => {
+        const ai = String(a[COL.ID]), bi = String(b[COL.ID]);
+        const ad = placed.has(ai), bd = placed.has(bi);
+        if (ad !== bd) return ad ? 1 : -1;
+        return ((effSeed(ai) ?? 9) - (effSeed(bi) ?? 9)) || ai.localeCompare(bi, undefined, { numeric: true });
+      });
+    ranked += inTier.length;
+    const rows = inTier.map(p => {
+      const id = String(p[COL.ID]);
+      const drafted = placed.has(id);
+      const val = personal ? fmt(mySeedOf(id)) : fmt(effSeed(id));
+      const comp = personal && c ? `<span class="dbp-comp">${fmt(compositeOf(id))}</span>` : '';
+      return `<div class="dbp-row${drafted ? ' is-drafted' : ''}">` + face(p) +
+        `<span class="dbp-id">${escHtml(id)}</span>` +
+        `<span class="dbp-name">${escHtml(p[COL.NAME])}${favorites.has(id) ? ' <span class="dbp-fav">♥</span>' : ''}</span>` +
+        `<span class="dbp-val">${val}${comp}</span></div>`;
+    }).join('');
+    cols.push(`<div class="dbp-col"><div class="dbp-tier">${t}<span>${inTier.length}</span></div>${rows}</div>`);
+  }
+
+  const unranked = allPlayers
+    .filter(p => tierOf(String(p[COL.ID])) == null)
+    .sort((a, b) => String(a[COL.ID]).localeCompare(String(b[COL.ID]), undefined, { numeric: true }));
+  const unrankedHTML = unranked.length
+    ? unranked.map(p =>
+        `<div class="dbp-u${placed.has(String(p[COL.ID])) ? ' is-drafted' : ''}">` + face(p) +
+        `<span class="dbp-id">${escHtml(String(p[COL.ID]))}</span>` +
+        `<span class="dbp-name">${escHtml(p[COL.NAME])}</span></div>`).join('')
+    : '<div class="dbp-none">Every player has a ranking.</div>';
+
+  return `<div class="dbp-page${withPhotos ? ' with-photos' : ''}">
+    <div class="dbp-head">
+      <div><b>CSBC SJV ${escHtml(SEASON_NAME)} — Draft Pool</b> · ${viewLabel}</div>
+      <div class="dbp-meta">${ranked} ranked · ${unranked.length} unranked · ${stamp}</div>
+    </div>
+    ${personal && c ? '<div class="dbp-key">Each row: ID · name · your rank, with the composite in grey under it. ♥ = your favorite. Struck-through = already drafted.</div>' : ''}
+    <div class="dbp-grid">${cols.join('')}</div>
+    <div class="dbp-unranked">
+      <div class="dbp-sub">Unranked${personal ? ' by you' : ''} (${unranked.length})</div>
+      <div class="dbp-ulist">${unrankedHTML}</div>
+    </div>
+  </div>`;
 }
 
 // ── Random Coach Pick Wheel ──────────────────────────────────────────────────

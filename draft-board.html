@@ -156,6 +156,8 @@
             <button class="pmode-btn" id="pmode-composite" aria-pressed="false">Composite</button>
           </div>
           <span class="panel-sub" id="pool-sub"></span>
+          <button class="pmode-btn pool-print-btn" id="pool-print"
+                  title="Print this view on one landscape page">🖨 Print</button>
         </div>
         <div class="panel-body">
           <div class="pool">
@@ -169,6 +171,10 @@
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Draft Pool print sheet: filled by printPool() in draft-board.js, shown
+       only while printing (body.db-printing). -->
+  <div id="db-print-sheet"></div>
 
   <!-- Player photo lightbox — click any drafted tile to see the face big.
        Left/Right arrow keys or a swipe walk that coach's roster in seed

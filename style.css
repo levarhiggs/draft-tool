@@ -6470,3 +6470,48 @@ body.bd-open { overflow: hidden; }
 .pg-v2 .pg-ladder-card .pg-team-row.pg-tbd { font-size: 0.82rem; white-space: normal; }
 .pg-v2 .pg-ladder-card .pg-stack .pg-chip { width: 22px; height: 22px; border-radius: 6px; }
 .pg-v2 .pg-ladder-card .pg-stack .pg-chip + .pg-chip { margin-left: -8px; }
+
+
+/* ── Draft Board: Print Draft Pool (draft-board.js printPool) ──
+   One landscape letter page in black and white, kept inside 10in x 7.5in
+   (0.5in margins). Sizes are in em off .dbp-page's font-size, which
+   printPool() steps down from 10pt until the sheet fits the page with no
+   name cut mid-word (and zooms out as a last resort). */
+.pool-print-btn { margin-left: auto; }
+#db-print-sheet { display: none; }
+#db-print-sheet.measuring { display: block; position: absolute; left: -20000px; top: 0; visibility: hidden; }
+@media print {
+  body.db-printing { background: #fff !important; }
+  body.db-printing > *:not(#db-print-sheet) { display: none !important; }
+  body.db-printing #db-print-sheet { display: block; visibility: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.db-printing #db-print-sheet * { visibility: visible; }
+}
+.dbp-page { width: 10in; color: #000; background: #fff; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 8pt; line-height: 1.2; }
+.dbp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.2in; border-bottom: 1.5pt solid #000; padding-bottom: 0.3em; font-size: 1.35em; }
+.dbp-head b { font-weight: 800; }
+.dbp-meta { font-size: 0.75em; white-space: nowrap; }
+.dbp-key { font-size: 0.85em; color: #444; margin-top: 0.3em; }
+.dbp-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.06in; margin-top: 0.5em; align-items: start; }
+.dbp-col { border: 0.75pt solid #000; border-radius: 4px; overflow: hidden; }
+.dbp-tier { background: #000; color: #fff; font-weight: 800; font-size: 1.3em; text-align: center; padding: 0.05em 0; position: relative; }
+.dbp-tier span { position: absolute; right: 0.4em; top: 0.35em; font-size: 0.6em; font-weight: 600; }
+.dbp-row { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 0.3em; align-items: center; padding: 0.2em 0.35em; border-top: 0.5pt solid #bbb; }
+.dbp-row:first-of-type { border-top: none; }
+.dbp-row:nth-child(odd) { background: #f1f1f1; }
+.dbp-id { font-weight: 800; }
+.dbp-name { font-weight: 600; overflow: hidden; }
+.dbp-val { font-weight: 800; white-space: nowrap; text-align: right; display: flex; flex-direction: column; line-height: 1.05; }
+.dbp-comp { color: #777; font-weight: 600; font-size: 0.85em; }
+.dbp-fav { font-size: 0.8em; }
+.is-drafted .dbp-name { text-decoration: line-through; }
+.dbp-unranked { margin-top: 0.9em; border-top: 1.5pt solid #000; padding-top: 0.3em; }
+.dbp-sub { font-size: 1.15em; font-weight: 800; margin-bottom: 0.25em; }
+.dbp-ulist { column-count: 6; column-gap: 0.15in; }
+.dbp-u { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 0.3em; break-inside: avoid; padding: 0.12em 0; border-bottom: 0.5pt dotted #bbb; }
+.dbp-none { font-style: italic; }
+.dbp-ava { display: block; width: 2.4em; height: 3.2em; object-fit: cover; object-position: 50% 30%; filter: grayscale(1); border-radius: 2px; background: #ddd; }
+.dbp-ava-empty { background: #fff; border: 0.75pt dashed #999; box-sizing: border-box; }
+.with-photos .dbp-row { grid-template-columns: 2.4em 1.6em minmax(0, 1fr) auto; padding: 0.15em 0.3em; }
+.with-photos .dbp-ulist { column-count: 7; }
+.with-photos .dbp-u { grid-template-columns: 2.4em 1.6em minmax(0, 1fr); align-items: center; }
+.panel-sub.guest-unsaved { color: #f0b429; }
