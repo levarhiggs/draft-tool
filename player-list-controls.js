@@ -30,10 +30,27 @@ const MISSED_TRYOUT = missedTryout(SEASON_CODE);
 // scan in players-data.js is the source of truth and this can go.
 const HAS_VIDEO = hasVideoSet(SEASON_CODE);
 
-// Team is the default for the rest of the season — once the draft is done,
-// "who is on my team" is the question a coach opens either page to answer.
-// A ?sort= URL param still overrides it.
-export let currentSort = 'team';
+// Default sort follows the season: ID # until any player has a team (pre-draft,
+// e.g. Winter 26.4 tryouts), then Team once the draft assigns them — "who is
+// on my team" is the question a coach opens either page to answer then.
+// A ?sort= URL param or a click on a sort button overrides the default.
+export let currentSort = 'id';
+let sortChosen = false;
+
+function hasAnyTeam(players) {
+  return players.some(p => p._teamFB || p[COL.TEAM]);
+}
+
+// Re-evaluated on every render, so the default flips from ID # to Team on its
+// own once team data loads (Firestore teams arrive after the first paint).
+function resolveDefaultSort(players) {
+  if (sortChosen) return;
+  const next = hasAnyTeam(players) ? 'team' : 'id';
+  if (next === currentSort) return;
+  currentSort = next;
+  document.querySelectorAll('.sort-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.sort === currentSort));
+}
 
 // Active filters — each is a Set of selected values; empty Set = no filter.
 export const activeFilters = {
@@ -84,6 +101,7 @@ export function toggleFavorite(playerId) {
 // ── Sort & Filter ─────────────────────────────────────────────────────────────
 
 export function applySort(players) {
+  resolveDefaultSort(players);
   const arr = [...players];
   if (currentSort === 'alpha') {
     return arr.sort((a, b) => (a[COL.NAME] || '').localeCompare(b[COL.NAME] || ''));
@@ -200,7 +218,7 @@ export function initListControls(getPlayers, onChange) {
   const urlTeam = params.get('team');
   const urlSort = params.get('sort');
   if (urlTeam) activeFilters.teams.add(urlTeam);
-  if (urlSort) currentSort = urlSort;
+  if (urlSort) { currentSort = urlSort; sortChosen = true; }
 
   document.querySelectorAll('.sort-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.sort === currentSort);
@@ -208,6 +226,7 @@ export function initListControls(getPlayers, onChange) {
       document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentSort = btn.dataset.sort;
+      sortChosen = true;
       onChange();
     });
   });
