@@ -91,7 +91,10 @@ export const PERSONS = [
   { id: 'C026', displayNames: ['Coach Keith'],         pin: 'keith'    },
   { id: 'C027', displayNames: ['Coach Zeke'],          pin: 'zeke'     },
   { id: 'C029', displayNames: ['Coach Gabriel'],       pin: 'gabriel'  },
-  { id: 'C030', displayNames: ['Coach Jaiden'],        pin: 'jaiden'   },
+  // Added as "Coach Jaiden" by mistake; renamed 2026-12-08, same person, no
+  // data was ever saved under the old name. "Chris V." (last initial) because
+  // C005 "Coach Chris" from Summer is a different person.
+  { id: 'C030', displayNames: ['Coach Chris V.'],      pin: 'chris'    },
 ];
 
 /** Placeholder for an unfilled slot — never assigned, never has a PIN. */
@@ -171,7 +174,7 @@ export const SLOT_ASSIGNMENTS = {
     '26.4.8':  'C027',  // Coach Zeke
     '26.4.9':  'C006',  // Coach Daven (Daven-Josiah from Summer)
     '26.4.10': 'C029',  // Coach Gabriel
-    '26.4.11': 'C030',  // Coach Jaiden
+    '26.4.11': 'C030',  // Coach Chris V.
     '26.4.12': 'C013',  // Director Mike M. — admin, no team
     '26.4.13': 'PLACEHOLDER-13',
     '26.4.14': 'PLACEHOLDER-14',
