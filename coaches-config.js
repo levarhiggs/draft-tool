@@ -79,6 +79,17 @@ export const PERSONS = [
   { id: 'C023', displayNames: ['Coach Kingston'],      pin: 'kingston' },
   { id: 'C024', displayNames: ['Coach Micah'],         pin: 'micah'    },
   { id: 'C025', displayNames: ['Coach Paul'],          pin: 'paul'     },
+
+  // Winter 2026-27 roster, loaded 2026-12-08 (eve of the 12/9 draft). These
+  // five were first added straight from the draft board (BOARD-coach-* ids
+  // in roster_26.4); they get real logins here so they can rank before the
+  // draft. Display names match the board's `names` map exactly, so rankings
+  // keyed by name line up with their board rows. pin = first name lowercase.
+  { id: 'C026', displayNames: ['Coach Keith'],         pin: 'keith'    },
+  { id: 'C027', displayNames: ['Coach Zeke'],          pin: 'zeke'     },
+  { id: 'C028', displayNames: ['Coach Daven'],         pin: 'daven'    },
+  { id: 'C029', displayNames: ['Coach Gabriel'],       pin: 'gabriel'  },
+  { id: 'C030', displayNames: ['Coach Jaiden'],        pin: 'jaiden'   },
 ];
 
 /** Placeholder for an unfilled slot — never assigned, never has a PIN. */
@@ -142,20 +153,24 @@ export const SLOT_ASSIGNMENTS = {
   // aren't set yet, so every Fall coach keeps a login for tryout rankings,
   // plus Director Mike M. Edit this list once the Winter coaches are known;
   // unassigning a slot is all it takes to remove a login.
+  // Winter 2026-27 — set 2026-12-08 from the commissioner's board roster
+  // (coaches/roster_26.4), same order. Fall coaches not returning are simply
+  // unassigned: their PERSONS records and every ranking/note they left stay
+  // put and keep counting in the composite.
   '26.4': {
     '26.4.1':  'C002',  // Coach Levar — commissioner
-    '26.4.2':  'C013',  // Director Mike M.
-    '26.4.3':  'C022',  // Coach Ken
-    '26.4.4':  'C011',  // Coach Sedat
-    '26.4.5':  'C019',  // Coach Xavier
-    '26.4.6':  'C021',  // Coach Mason-Jaylen
-    '26.4.7':  'C023',  // Coach Kingston
-    '26.4.8':  'C016',  // Coach Craig
-    '26.4.9':  'C007',  // Coach Humberto
-    '26.4.10': 'C024',  // Coach Micah
-    '26.4.11': 'C015',  // Coach Kevin K.
-    '26.4.12': 'C020',  // Coach David
-    '26.4.13': 'C025',  // Coach Paul
+    '26.4.2':  'C011',  // Coach Sedat
+    '26.4.3':  'C019',  // Coach Xavier
+    '26.4.4':  'C023',  // Coach Kingston
+    '26.4.5':  'C016',  // Coach Craig
+    '26.4.6':  'C020',  // Coach David
+    '26.4.7':  'C026',  // Coach Keith
+    '26.4.8':  'C027',  // Coach Zeke
+    '26.4.9':  'C028',  // Coach Daven
+    '26.4.10': 'C029',  // Coach Gabriel
+    '26.4.11': 'C030',  // Coach Jaiden
+    '26.4.12': 'PLACEHOLDER-12',
+    '26.4.13': 'PLACEHOLDER-13',
     '26.4.14': 'PLACEHOLDER-14',
     '26.4.15': 'PLACEHOLDER-15',
   },
