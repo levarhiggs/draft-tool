@@ -40,7 +40,10 @@ export const PERSONS = [
   { id: 'C003', displayNames: ['Coach Andre'],                         pin: '789'  },
   { id: 'C004', displayNames: ['Coach Ben'],                           pin: '123'  },
   { id: 'C005', displayNames: ['Coach Chris'],                         pin: '456'  },
-  { id: 'C006', displayNames: ['Coach Daven-Josiah'],                  pin: '789'  },
+  // Returning for Winter 2026-27 as "Coach Daven" (2026-12-08, per the
+  // commissioner) — same person, so the Summer name stays second and his
+  // 26.2 rankings/notes still resolve via personByName().
+  { id: 'C006', displayNames: ['Coach Daven', 'Coach Daven-Josiah'],   pin: 'daven' },
   { id: 'C007', displayNames: ['Coach Humberto'],                      pin: 'humberto' },
   { id: 'C008', displayNames: ['Coach Jeff'],                          pin: '456'  },
   // Renamed 2026-09-15: some Summer 2026 notes/rankings are attributed to
@@ -81,13 +84,12 @@ export const PERSONS = [
   { id: 'C025', displayNames: ['Coach Paul'],          pin: 'paul'     },
 
   // Winter 2026-27 roster, loaded 2026-12-08 (eve of the 12/9 draft). These
-  // five were first added straight from the draft board (BOARD-coach-* ids
+  // four (plus Daven, who is returning C006 above) were first added straight from the draft board (BOARD-coach-* ids
   // in roster_26.4); they get real logins here so they can rank before the
   // draft. Display names match the board's `names` map exactly, so rankings
   // keyed by name line up with their board rows. pin = first name lowercase.
   { id: 'C026', displayNames: ['Coach Keith'],         pin: 'keith'    },
   { id: 'C027', displayNames: ['Coach Zeke'],          pin: 'zeke'     },
-  { id: 'C028', displayNames: ['Coach Daven'],         pin: 'daven'    },
   { id: 'C029', displayNames: ['Coach Gabriel'],       pin: 'gabriel'  },
   { id: 'C030', displayNames: ['Coach Jaiden'],        pin: 'jaiden'   },
 ];
@@ -154,7 +156,8 @@ export const SLOT_ASSIGNMENTS = {
   // plus Director Mike M. Edit this list once the Winter coaches are known;
   // unassigning a slot is all it takes to remove a login.
   // Winter 2026-27 — set 2026-12-08 from the commissioner's board roster
-  // (coaches/roster_26.4), same order. Fall coaches not returning are simply
+  // (coaches/roster_26.4), same order, plus Director Mike M. (admin, not on
+  // the board). Fall coaches not returning are simply
   // unassigned: their PERSONS records and every ranking/note they left stay
   // put and keep counting in the composite.
   '26.4': {
@@ -166,10 +169,10 @@ export const SLOT_ASSIGNMENTS = {
     '26.4.6':  'C020',  // Coach David
     '26.4.7':  'C026',  // Coach Keith
     '26.4.8':  'C027',  // Coach Zeke
-    '26.4.9':  'C028',  // Coach Daven
+    '26.4.9':  'C006',  // Coach Daven (Daven-Josiah from Summer)
     '26.4.10': 'C029',  // Coach Gabriel
     '26.4.11': 'C030',  // Coach Jaiden
-    '26.4.12': 'PLACEHOLDER-12',
+    '26.4.12': 'C013',  // Director Mike M. — admin, no team
     '26.4.13': 'PLACEHOLDER-13',
     '26.4.14': 'PLACEHOLDER-14',
     '26.4.15': 'PLACEHOLDER-15',
