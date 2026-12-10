@@ -678,9 +678,15 @@ function renderUnranked() {
     const id = String(p[COL.ID]);
     return tierOf(id) == null && !placed.has(id);
   });
-  shell.classList.toggle('hidden', !list.length);
-  if (!list.length) return;
+  // With nobody left unranked the strip used to vanish. It now stays while
+  // seeds are editable, as the tap target for sending a player back
+  // (tap a pool chip, then UNRANKED — Levar 12/9).
+  shell.classList.toggle('hidden', !list.length && !canEditSeeds());
   el('unranked-count').textContent = `${list.length} player${list.length === 1 ? '' : 's'}`;
+  if (!list.length) {
+    track.innerHTML = '<span class="unranked-empty">Everyone is ranked. Tap a chip, then UNRANKED, to send a player back here.</span>';
+    return;
+  }
 
   list.forEach(p => {
     const id = String(p[COL.ID]);
@@ -1316,6 +1322,27 @@ async function dropOnTier(playerId, tier) {
   }
 }
 
+/** Clear this viewer's own seed for a player, sending them back to Unranked. */
+async function unrankPlayer(id) {
+  if (!canEditSeeds() || mySeedOf(id) == null) return;
+  const name = byId(id)?.[COL.NAME] || `#${id}`;
+  const c = coach();
+  if (!c) {
+    const d = loadGuestDraft();
+    d[id] = { ...(d[id] || {}), seed: null, modifier: null, rankTouched: true };
+    sessionStorage.setItem(GUEST_KEY, JSON.stringify(d));
+    render();
+    toast(`${name} → Unranked`, 'Not saved — log in as a coach to save');
+    return;
+  }
+  try {
+    await deleteRanking(id, c.name);
+    toast(`Saved: ${name} → Unranked`, 'Your seed for them is cleared');
+  } catch (err) {
+    toast('Could not unrank that player', err.message);
+  }
+}
+
 /** Put a player in board slot `destKey` — shared by drag and tap-to-place. */
 function dropOnSlot(playerId, destKey, srcKey = null) {
   if (!canEdit()) return;
@@ -1797,6 +1824,13 @@ function wireStatic() {
   el('scrim').addEventListener('click', e => { if (e.target === el('scrim')) closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') disarmChip(); });
+  // Tap a pool chip, then the UNRANKED label: back to Unranked.
+  document.querySelector('.unranked-label')?.addEventListener('click', () => {
+    if (!armedId) return;
+    const id = armedId;
+    disarmChip();
+    unrankPlayer(id);
+  });
 
   // Photo lightbox: click the backdrop (not the photo/arrows/caption), the
   // close button, or Escape to dismiss. Left/Right walk the roster.

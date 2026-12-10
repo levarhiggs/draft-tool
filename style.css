@@ -6544,3 +6544,14 @@ body.chip-armed .board-grid .slot:not(.filled):has(.slot-input) .picknum { color
 body.chip-armed .slot-input { pointer-events: none; }
 @keyframes tapPulse { 50% { box-shadow: 0 0 0 4px rgba(245,197,24,0.55); } }
 @media (prefers-reduced-motion: reduce) { body.chip-armed .tier-head { animation: none; } }
+
+/* Unranked strip stays pinned under the top bar while the pool and board
+   scroll beneath it, and its label is the tap target for "send back to
+   Unranked" (Levar 12/9). */
+#db-content > .unranked-shell {
+  position: sticky; top: var(--pool-sticky-top, 110px); z-index: 80;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+.unranked-label { touch-action: manipulation; }
+body.chip-armed .unranked-label { cursor: pointer; background: #b8860b; animation: tapPulse 1.2s ease-in-out infinite; }
+.unranked-empty { align-self: center; font-size: 0.8rem; color: #cfe3f0; padding: 6px 4px; }
