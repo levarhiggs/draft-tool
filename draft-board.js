@@ -65,6 +65,8 @@ let suppressClick = false;
 // the board. Tapping the armed chip again, or Escape, disarms it. Drag
 // still works everywhere.
 let armedId = null;
+// Last tap on a filled board tile, for double-tap → back to the pool.
+let lastSlotTap = { key: '', t: 0 };
 
 /**
  * 'composite' — read-only for everyone, always. Shows the group's average;
@@ -591,17 +593,29 @@ function renderBoard(np) {
             `<span class="pname">${escHtml(firstName)}</span>` +
             `<span class="picknum">${pickNumber(ci, s)}</span>`;
         slot.title = canEdit()
-          ? `${p ? p[COL.NAME] : pid} — click for photo, double-click to send back to the pool`
+          ? `${p ? p[COL.NAME] : pid} — double-tap to send back to the pool`
           : `${p ? p[COL.NAME] : pid} — click for photo`;
         if (canEdit()) {
-          slot.addEventListener('dblclick', () => returnToPool(key, pid));
           slot.addEventListener('pointerdown', e => startCardDrag(e, pid, slot, key));
         }
-        // Click opens the photo. suppressClick is set by a drag that actually
-        // moved, so releasing a drag over the original tile doesn't also pop
-        // the lightbox open.
+        // Levar 12/9: while the board can still be edited (sandbox, or the
+        // commissioner during the live draft) a single tap does nothing and
+        // a double-tap sends the player back to the pool — counted by hand,
+        // since iPad Safari doesn't reliably fire dblclick. Once the board
+        // is final (or for anyone who can't edit it) a tap opens the photo.
+        // suppressClick is set by a drag that actually moved.
         slot.addEventListener('click', () => {
           if (suppressClick) return;
+          if (canEdit()) {
+            const now = Date.now();
+            if (lastSlotTap.key === key && now - lastSlotTap.t < 450) {
+              lastSlotTap = { key: '', t: 0 };
+              returnToPool(key, pid);
+            } else {
+              lastSlotTap = { key, t: now };
+            }
+            return;
+          }
           openPlayerPhoto(c.personId, s);
         });
         // Media submit rides the SAME double-click, but only when the board
