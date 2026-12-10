@@ -6555,3 +6555,12 @@ body.chip-armed .slot-input { pointer-events: none; }
 .unranked-label { touch-action: manipulation; }
 body.chip-armed .unranked-label { cursor: pointer; background: #b8860b; animation: tapPulse 1.2s ease-in-out infinite; }
 .unranked-empty { align-self: center; font-size: 0.8rem; color: #cfe3f0; padding: 6px 4px; }
+
+/* Unranked show/hide toggle (Levar 12/10) */
+.unranked-toggle { margin-top: 6px; align-self: flex-start; padding: 2px 10px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; color: #fff; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); border-radius: 99px; cursor: pointer; }
+.unranked-toggle:hover { background: rgba(255,255,255,0.26); }
+.unranked-shell.collapsed .unranked-track { display: none; }
+.unranked-shell.collapsed::after { display: none; }
+.unranked-shell.collapsed .unranked-label { flex-direction: row; align-items: center; gap: 14px; padding: 8px 20px; width: 100%; }
+.unranked-shell.collapsed .unranked-count { margin-top: 0; }
+.unranked-shell.collapsed .unranked-toggle { margin-top: 0; margin-left: auto; }

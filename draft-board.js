@@ -1838,6 +1838,24 @@ function wireStatic() {
   el('scrim').addEventListener('click', e => { if (e.target === el('scrim')) closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') disarmChip(); });
+  // Show/hide toggle for the Unranked strip (Levar 12/10). Remembered on
+  // this device. stopPropagation keeps it from counting as a tap on the
+  // label, which unranks an armed chip.
+  const UNR_KEY = 'draft_unranked_collapsed';
+  const setUnrankedCollapsed = on => {
+    el('unranked-shell').classList.toggle('collapsed', on);
+    const b = el('unranked-toggle');
+    b.textContent = on ? 'Show' : 'Hide';
+    b.setAttribute('aria-pressed', String(on));
+    try { localStorage.setItem(UNR_KEY, on ? '1' : ''); } catch {}
+  };
+  let unrCollapsed = false;
+  try { unrCollapsed = localStorage.getItem(UNR_KEY) === '1'; } catch {}
+  setUnrankedCollapsed(unrCollapsed);
+  el('unranked-toggle').addEventListener('click', e => {
+    e.stopPropagation();
+    setUnrankedCollapsed(!el('unranked-shell').classList.contains('collapsed'));
+  });
   // Tap a pool chip, then the UNRANKED label: back to Unranked.
   document.querySelector('.unranked-label')?.addEventListener('click', () => {
     if (!armedId) return;
