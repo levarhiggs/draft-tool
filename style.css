@@ -4996,7 +4996,7 @@ body.editing-coaches .coach-cell .grip { display: none; }
 .u-card .uname { line-height: 1.25; }
 .u-card.dragging { opacity: 0.4; }
 .u-card.photo { width: 82px; min-height: 0; padding: 6px; }
-.u-ava { width: 100%; aspect-ratio: 4 / 5; object-position: center 50%; border-radius: 5px; font-size: 0.9rem; margin-bottom: 4px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+.u-ava { width: 100%; aspect-ratio: 0.926; object-position: center 50%; border-radius: 5px; font-size: 0.9rem; margin-bottom: 4px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
 
 .pool { min-width: 860px; }
 .pool-entry { display: grid; grid-template-columns: repeat(8, minmax(96px, 1fr)); gap: 5px; margin-bottom: 9px; }
@@ -5081,7 +5081,7 @@ body.view-tall .slot.filled { justify-content: flex-start; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 body.view-tall .slot-input { min-height: 70px; font-size: 1rem; }
-.card-ava-tall { width: 100%; aspect-ratio: 4 / 5; object-position: center 50%; border-radius: 5px; margin-bottom: 5px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 1.1rem; }
+.card-ava-tall { width: 100%; aspect-ratio: 0.926; object-position: center 50%; border-radius: 5px; margin-bottom: 5px; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 1.1rem; }
 body.view-tall .pool-grid, body.view-split .pool-grid { grid-template-columns: repeat(8, minmax(104px, 1fr)); }
 .p-card.is-drafted .card-ava-tall { aspect-ratio: auto; height: 26px; font-size: 0.65rem; opacity: 0.5; }
 
