@@ -60,6 +60,11 @@ let saveTimer = null;
 // Set while a drag that actually moved is finishing, so the click that
 // follows a pointerup doesn't also open the player photo.
 let suppressClick = false;
+// Tap-to-place (Levar 12/9, for the iPad): tap a chip to arm it (gold
+// glow), then tap a seed number 1–8 in the pool or an open pick number on
+// the board. Tapping the armed chip again, or Escape, disarms it. Drag
+// still works everywhere.
+let armedId = null;
 
 /**
  * 'composite' — read-only for everyone, always. Shows the group's average;
@@ -512,6 +517,9 @@ function render() {
     tickClock();
   } else if (!isLive) { clockKey = ''; }
 
+  if (armedId && (!canEditSeeds() || placedIds().has(armedId) || !poolVisible)) armedId = null;
+  document.body.classList.toggle('chip-armed', !!armedId);
+
   renderBoard(np);
   renderArrows();
   renderUnranked();
@@ -619,6 +627,14 @@ function renderBoard(np) {
           if (e.key === 'Escape') { inp.value = ''; inp.blur(); }
         });
         inp.addEventListener('focus', () => { focusKey = key; });
+        // While a chip is armed the input ignores taps (CSS, body.chip-armed),
+        // so the tap lands here instead of popping the keyboard.
+        slot.addEventListener('click', () => {
+          if (!armedId) return;
+          const id = armedId;
+          disarmChip();
+          dropOnSlot(id, key, null);
+        });
       } else {
         slot.innerHTML = `<span class="picknum">${pickNumber(ci, s)}</span>`;
       }
@@ -669,12 +685,13 @@ function renderUnranked() {
   list.forEach(p => {
     const id = String(p[COL.ID]);
     const c = document.createElement('div');
-    c.className = 'u-card' + (poolPhotos ? ' photo' : '');
+    c.className = 'u-card' + (poolPhotos ? ' photo' : '') + (id === armedId ? ' tap-armed' : '');
+    c.dataset.pid = id;
     c.tabIndex = 0;
     c.innerHTML = (poolPhotos ? avatarHTML(p, 'u-ava') : '') +
       `<span class="uid">${escHtml(id)}</span>` +
       `<span class="uname">${escHtml(p[COL.NAME])}</span>`;
-    c.title = `${p[COL.NAME]} — drag into a seed column to rank`;
+    c.title = `${p[COL.NAME]} — tap, then tap a seed number (or drag into a seed column) to rank`;
     if (canEditSeeds()) c.addEventListener('pointerdown', e => startCardDrag(e, id, c));
     track.appendChild(c);
   });
@@ -718,6 +735,13 @@ function renderPool() {
     const h = document.createElement('div');
     h.className = 'tier-head';
     h.textContent = t;
+    h.dataset.tier = t;
+    h.addEventListener('click', () => {
+      if (!armedId) return;
+      const id = armedId;
+      disarmChip();
+      dropOnTier(id, t);
+    });
     head.appendChild(h);
   }
 
@@ -770,7 +794,8 @@ function poolCard(p, placed) {
 
   const card = document.createElement('div');
   card.className = 'p-card' + (drafted ? ' is-drafted' : '') + (poolPhotos ? ' photo' : '') +
-    (fav ? ' is-fav' : '') + (isLive && adminSeedOf(id) != null ? ' admin-override' : '');
+    (fav ? ' is-fav' : '') + (isLive && adminSeedOf(id) != null ? ' admin-override' : '') +
+    (id === armedId ? ' tap-armed' : '');
   card.dataset.pid = id;   // read by pinCard() to snapshot on-screen order
   card.tabIndex = 0;
   // Composite mode is a read of the group's number, full stop — no personal
@@ -1203,6 +1228,25 @@ function returnToPool(key, pid) {
 function startCardDrag(e, playerId, node, srcKey = null) {
   if (e.target.closest('.slot-input, [data-mod-btn], [data-fav]')) return;
   if (srcKey ? !canEdit() : !canEditSeeds()) return;
+  // A finger on a chip that isn't armed is either a tap (arm it) or the
+  // start of a page scroll — never a drag, so the page scrolls normally.
+  // Arm it first (tap) and the chip takes touch-action:none, so a finger
+  // drag from an armed chip moves the chip instead of the page.
+  if (!srcKey && e.pointerType === 'touch' && armedId !== playerId) {
+    const sx = e.clientX, sy = e.clientY;
+    let wandered = false;
+    const mv = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) wandered = true; };
+    const end = ev => {
+      document.removeEventListener('pointermove', mv);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      if (ev.type === 'pointerup' && !wandered) armChip(playerId);
+    };
+    document.addEventListener('pointermove', mv);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    return;
+  }
   e.preventDefault();
   node.classList.add('dragging');
   const ghost = node.cloneNode(true);
@@ -1228,9 +1272,10 @@ function startCardDrag(e, playerId, node, srcKey = null) {
     target = under?.closest('.tier-col, .slot:not(.filled)') || null;
     if (target) target.classList.add('drop-ok');
   }
-  async function up() {
+  async function up(ev) {
     document.removeEventListener('pointermove', move);
     document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up);
     ghost.remove();
     node.classList.remove('dragging');
     clearHi();
@@ -1240,39 +1285,82 @@ function startCardDrag(e, playerId, node, srcKey = null) {
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 0);
     }
+    // The browser took the gesture over (a scroll): no drop, no arm.
+    if (ev && ev.type === 'pointercancel') return;
+    // A still press on a pool/unranked chip is a tap: arm or disarm it.
+    // (A board tile's still press stays a click that opens the photo.)
+    if (!moved && !srcKey) { armChip(playerId); return; }
     if (!target) return;
+    if (playerId === armedId) disarmChip();
 
-    const p = byId(playerId);
     if (target.classList.contains('tier-col')) {
-      if (!canEditSeeds()) return;
-      const tier = +target.dataset.tier;
-      const wasUnranked = tierOf(playerId) == null;
-      await setSeed(playerId, tier);
-      const landed = tierOf(playerId);
-      if (wasUnranked && landed != null && landed !== tier) {
-        toast(`${p[COL.NAME]} seeded ${tier}`, `Composite puts them in column ${landed}`);
-      }
+      await dropOnTier(playerId, +target.dataset.tier);
     } else if (target.classList.contains('slot')) {
-      if (!canEdit()) return;
-      const destKey = target.dataset.key;
-      if (destKey === srcKey) return;
-      if (tierOf(playerId) == null) {
-        toast(`${p[COL.NAME]} has no seed yet`, 'Rank them in the pool before drafting');
-        return;
-      }
-      if (srcKey) delete slots[srcKey];
-      slots[destKey] = playerId;
-      persist();
-      render();
-      if (srcKey) {
-        const [ck, cs] = destKey.split(':');
-        const c = coachRows.find(x => x.personId === ck);
-        toast(`${p[COL.NAME]} moved`, `${c ? c.name : ck} · spot ${+cs + 1}`);
-      }
+      dropOnSlot(playerId, target.dataset.key, srcKey);
     }
   }
   document.addEventListener('pointermove', move);
   document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+}
+
+/** Seed a player into pool column `tier` — shared by drag and tap-to-place. */
+async function dropOnTier(playerId, tier) {
+  if (!canEditSeeds()) return;
+  const p = byId(playerId);
+  const wasUnranked = tierOf(playerId) == null;
+  await setSeed(playerId, tier);
+  const landed = tierOf(playerId);
+  if (wasUnranked && landed != null && landed !== tier) {
+    toast(`${p[COL.NAME]} seeded ${tier}`, `Composite puts them in column ${landed}`);
+  }
+}
+
+/** Put a player in board slot `destKey` — shared by drag and tap-to-place. */
+function dropOnSlot(playerId, destKey, srcKey = null) {
+  if (!canEdit()) return;
+  if (destKey === srcKey) return;
+  if (slots[destKey]) return;
+  const p = byId(playerId);
+  if (tierOf(playerId) == null) {
+    toast(`${p[COL.NAME]} has no seed yet`, 'Rank them in the pool before drafting');
+    return;
+  }
+  if (!srcKey && placedIds().has(playerId)) {
+    toast(`${p[COL.NAME]} is already on the board`);
+    return;
+  }
+  if (srcKey) delete slots[srcKey];
+  slots[destKey] = playerId;
+  persist();
+  render();
+  const [ck, cs] = destKey.split(':');
+  const c = coachRows.find(x => x.personId === ck);
+  if (srcKey) toast(`${p[COL.NAME]} moved`, `${c ? c.name : ck} · spot ${+cs + 1}`);
+}
+
+// ── Tap-to-place ─────────────────────────────────────────────────────────────
+function paintArmed() {
+  document.body.classList.toggle('chip-armed', !!armedId);
+  document.querySelectorAll('.u-card, .p-card').forEach(n =>
+    n.classList.toggle('tap-armed', !!armedId && n.dataset.pid === armedId));
+}
+function armChip(id) {
+  armedId = armedId === id ? null : id;
+  paintArmed();
+  if (armedId) {
+    // Any focused seed/slot box would swallow the next tap's meaning.
+    if (document.activeElement?.matches?.('input')) document.activeElement.blur();
+    const p = byId(id);
+    toast(`${p ? p[COL.NAME] : id} selected`,
+      canEdit() ? 'Tap a seed number 1–8, or an open pick number on the board'
+                : 'Tap a seed number 1–8 to rank');
+  }
+}
+function disarmChip() {
+  if (!armedId) return;
+  armedId = null;
+  paintArmed();
 }
 
 function startCoachDrag(e, idx) {
@@ -1708,6 +1796,7 @@ function wireStatic() {
   el('dlg-cancel').addEventListener('click', () => { const f = dlgCancel; closeDialog(); if (f) f(); });
   el('scrim').addEventListener('click', e => { if (e.target === el('scrim')) closeDialog(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') disarmChip(); });
 
   // Photo lightbox: click the backdrop (not the photo/arrows/caption), the
   // close button, or Escape to dismiss. Left/Right walk the roster.
