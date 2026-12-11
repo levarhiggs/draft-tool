@@ -1847,10 +1847,12 @@ function wireStatic() {
     const b = el('unranked-toggle');
     b.textContent = on ? 'Show' : 'Hide';
     b.setAttribute('aria-pressed', String(on));
-    try { localStorage.setItem(UNR_KEY, on ? '1' : ''); } catch {}
+    try { localStorage.setItem(UNR_KEY, on ? '1' : '0'); } catch {}
   };
-  let unrCollapsed = false;
-  try { unrCollapsed = localStorage.getItem(UNR_KEY) === '1'; } catch {}
+  // Collapsed by default (Levar 12/10, after the draft); only an explicit
+  // Show ('0') keeps it open on this device.
+  let unrCollapsed = true;
+  try { unrCollapsed = localStorage.getItem(UNR_KEY) !== '0'; } catch {}
   setUnrankedCollapsed(unrCollapsed);
   el('unranked-toggle').addEventListener('click', e => {
     e.stopPropagation();

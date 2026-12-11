@@ -92,7 +92,8 @@ async function attemptLogin() {
   closeLoginModal();
   updateBadge();
 
-  // Straight to Coach Rankings filtered to the coach's own team — the
+  // Straight to Draft Results (Levar 2026-12-10: the Winter draft is done).
+  // Previously: Coach Rankings filtered to the coach's own team — the
   // end-of-season ranking pass (2026-11-14) is the coach's job right now, so
   // future seasons' coaches have a reference. Was rotations.html?team= during
   // the regular season, draft-board.html during the draft, and player.html
@@ -102,10 +103,7 @@ async function attemptLogin() {
   // counted as having read it (primer.js records the view on coachChanged),
   // so they stay put.
   if (window.location.pathname.endsWith('/primer.html')) return;
-  const team = coachTeam(candidate.name);
-  window.location.href = team
-    ? `player.html?team=${encodeURIComponent(team)}`
-    : 'player.html';
+  window.location.href = 'draft-results.html';
 }
 
 // Coach's own team, by the same "Coach X" -> "Team X" suffix match
