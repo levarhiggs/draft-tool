@@ -411,8 +411,8 @@ button.lightbox-video-btn.hidden{display:none}
     <span></span><span></span><span></span>
   </button>
   <div class="top-header-titles">
-    <h1>CSBC 2026 SJV Fall League</h1>
-    <p class="subtitle">Draft Results &nbsp;·&nbsp; Fall 2026 &nbsp;·&nbsp; 11 Teams</p>
+    <h1>CSBC 2026-27 SJV Winter League</h1>
+    <p class="subtitle">Draft Results &nbsp;·&nbsp; Winter 2026-27 &nbsp;·&nbsp; 11 Teams</p>
   </div>
 </header>
 
@@ -463,21 +463,167 @@ button.lightbox-video-btn.hidden{display:none}
 </div>
 
 <script>
-/*  FALL 2026 (26.3) — FINAL DRAFT RESULTS  ---------------------------------
-    Drafted 2026-09-16. 11 teams x 8 picks = 88 players, none undrafted.
-
-    Ids are season-scoped: these are FALL ids, and PHOTOS_FOLDER_ID below is
-    the Fall photos folder. Summer's id/folder pair is preserved in the
-    archived block further down and must not be mixed with these.
-
-    Id 12 (Levar Higgs) was added on draft night, after the roster sheet was
-    published, so he is not in that sheet — the name is set here directly.
+/*  WINTER 2026-27 (26.4) — FINAL DRAFT RESULTS  --------------------------
+    Drafted 2026-12-10 on the offline kit (no Wi-Fi), transcribed from the
+    commissioner's final board. 11 teams x 8 picks = 88 players; #89 Jayden
+    Charite was not drafted. Team colors are not assigned yet, so every team
+    uses the same neutral color and is named after its coach until they are.
+    Ids are Winter ids; PHOTOS_FOLDER_ID is the Winter photos folder (files
+    named W26-NN, prefix stripped in buildPhotoIndex).
 --------------------------------------------------------------------------- */
 
-const PHOTOS_FOLDER_ID = '1xkM8AOWc_tOCwiXJsXVtK3wMWdCbi99Z';
+const PHOTOS_FOLDER_ID = '1MFCfljenOc_I20zyZI42mVdbEayVeBSC';
 const DRIVE_API_KEY    = 'AIzaSyAoIlK4ncTUeJjPeOYJLXuj2GoWnMge3X8';
 
 const TEAMS = [
+  {
+    coach:"Coach Keith", num:1, color:"#2D6A99", colorName:"Keith",
+    players:[
+      {id:"72",name:"Zachary Simmons",pick:1},
+      {id:"23",name:"Gael Valverde-Edman",pick:2},
+      {id:"14",name:"Josiah Thomas",pick:3},
+      {id:"60",name:"Joseph Escobar",pick:4},
+      {id:"64",name:"Jeremiah Beneditt",pick:5},
+      {id:"07",name:"Skyler Herman",pick:6},
+      {id:"30",name:"Lawrence Weisberg",pick:7},
+      {id:"09",name:"David Pinto",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Sedat", num:2, color:"#2D6A99", colorName:"Sedat",
+    players:[
+      {id:"78",name:"Jemal Brown",pick:1},
+      {id:"50",name:"Xander Franqui",pick:2},
+      {id:"69",name:"Andy Brutus",pick:3},
+      {id:"76",name:"Tylan Dilek",pick:4},
+      {id:"35",name:"Dylan Schwager",pick:5},
+      {id:"36",name:"Amaan Abad",pick:6},
+      {id:"34",name:"Mikha Morisset",pick:7},
+      {id:"85",name:"Keno Turner",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Craig", num:3, color:"#2D6A99", colorName:"Craig",
+    players:[
+      {id:"84",name:"Landon Dubreuze",pick:1},
+      {id:"65",name:"Angel Forero",pick:2},
+      {id:"70",name:"Kevin Hernandez",pick:3},
+      {id:"87",name:"Adrian Haughton",pick:4},
+      {id:"53",name:"Atreyu Wilpon",pick:5},
+      {id:"25",name:"Dionisio Samuel",pick:6},
+      {id:"77",name:"Kylan Crynes",pick:7},
+      {id:"01",name:"Sawyer Azcarate",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Kingston", num:4, color:"#2D6A99", colorName:"Kingston",
+    players:[
+      {id:"10",name:"David Martin",pick:1},
+      {id:"43",name:"Raylan Williams",pick:2},
+      {id:"17",name:"Liam Seiderman",pick:3},
+      {id:"28",name:"Luciano Ciarrocchi",pick:4},
+      {id:"62",name:"Brayden Dubuisson",pick:5},
+      {id:"67",name:"Jacob Michaelson",pick:6},
+      {id:"38",name:"Lucas Yang",pick:7},
+      {id:"16",name:"Myles Neita",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Gabriel", num:5, color:"#2D6A99", colorName:"Gabriel",
+    players:[
+      {id:"40",name:"Keanu Greathouse",pick:1},
+      {id:"74",name:"Richard Koke",pick:2},
+      {id:"80",name:"Axel Almada",pick:3},
+      {id:"66",name:"River O'Brien",pick:4},
+      {id:"41",name:"Jacob Perez",pick:5},
+      {id:"05",name:"Mason Pagan",pick:6},
+      {id:"15",name:"Gabriel Moral",pick:7},
+      {id:"73",name:"Rylan Stephenson",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Xavier", num:6, color:"#2D6A99", colorName:"Xavier",
+    players:[
+      {id:"82",name:"Andre Bryan",pick:1},
+      {id:"71",name:"Kaden Charles",pick:2},
+      {id:"33",name:"Landon Tinsley",pick:3},
+      {id:"79",name:"Gabriel Aviser",pick:4},
+      {id:"55",name:"Nathaniel Foster",pick:5},
+      {id:"02",name:"Kaden Roessiger",pick:6},
+      {id:"26",name:"Sahai Chang",pick:7},
+      {id:"31",name:"Christian Vilca",pick:8},
+    ]
+  },
+  {
+    coach:"Coach David", num:7, color:"#2D6A99", colorName:"David",
+    players:[
+      {id:"11",name:"David Hinds",pick:1},
+      {id:"12",name:"Robins Simon",pick:2},
+      {id:"45",name:"Marvin Seide",pick:3},
+      {id:"88",name:"Jeremiah Vilbun",pick:4},
+      {id:"83",name:"Alejandro Hernandez",pick:5},
+      {id:"68",name:"Raiden Cedeno",pick:6},
+      {id:"08",name:"Brysen Grant",pick:7},
+      {id:"47",name:"Landon Santiago",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Zeke", num:8, color:"#2D6A99", colorName:"Zeke",
+    players:[
+      {id:"59",name:"Ryan Dashoush",pick:1},
+      {id:"81",name:"Jaxon Perry",pick:2},
+      {id:"51",name:"Jason Etienne",pick:3},
+      {id:"54",name:"Sebastian Gutierrez",pick:4},
+      {id:"29",name:"Jacob Sachs",pick:5},
+      {id:"75",name:"Sathwikseyon Kosuri",pick:6},
+      {id:"06",name:"John Ford",pick:7},
+      {id:"21",name:"Michael Salinas-Berger",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Levar", num:9, color:"#2D6A99", colorName:"Levar",
+    players:[
+      {id:"56",name:"Jace McIver",pick:1},
+      {id:"63",name:"Levar Higgs",pick:2},
+      {id:"44",name:"Anthony Mager",pick:3},
+      {id:"39",name:"Jacob Zuckerman",pick:4},
+      {id:"61",name:"Christian Williams",pick:5},
+      {id:"37",name:"Nayib Elnazri",pick:6},
+      {id:"46",name:"Cruz Gravier",pick:7},
+      {id:"03",name:"Connor Banzin",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Daven", num:10, color:"#2D6A99", colorName:"Daven",
+    players:[
+      {id:"32",name:"Sebastian Fernandez",pick:1},
+      {id:"22",name:"Gabriel Silva",pick:2},
+      {id:"04",name:"Akshaj Sinha",pick:3},
+      {id:"86",name:"Devin Gonzalez",pick:4},
+      {id:"49",name:"Mathew Singh",pick:5},
+      {id:"58",name:"Dylan Francis",pick:6},
+      {id:"57",name:"Fenelis Malachi",pick:7},
+      {id:"52",name:"Emerson Frantz",pick:8},
+    ]
+  },
+  {
+    coach:"Coach Chris V.", num:11, color:"#2D6A99", colorName:"Chris V.",
+    players:[
+      {id:"13",name:"Lucas Fields",pick:1},
+      {id:"42",name:"Troy Montgomery",pick:2},
+      {id:"27",name:"Jaiden Vasquez",pick:3},
+      {id:"24",name:"Caden Matthews",pick:4},
+      {id:"48",name:"Abraham Jean-Louis",pick:5},
+      {id:"18",name:"Ryan Francois",pick:6},
+      {id:"19",name:"Rayden Francois",pick:7},
+      {id:"20",name:"Jonathan Destine",pick:8},
+    ]
+  },
+];
+
+// Fall 2026 (26.3) results, kept for the record (not rendered). Ids are
+// FALL ids and only match the Fall photos folder 1xkM8AOWc_tOCwiXJsXVtK3wMWdCbi99Z.
+const TEAMS_FALL_2026 = [
   {
     coach:"Coach Ken", num:1, color:"#7B3FA0", colorName:"Purple",
     players:[
@@ -633,7 +779,7 @@ function escHtml(str) {
 const photoIndex = {};  // id -> { thumbUrl, fullUrl }
 
 async function buildPhotoIndex() {
-  const cached = sessionStorage.getItem('drivePhotos_26.3');
+  const cached = sessionStorage.getItem('drivePhotos_26.4');
   if (cached) {
     Object.assign(photoIndex, JSON.parse(cached));
     return;
@@ -643,13 +789,13 @@ async function buildPhotoIndex() {
   if (!res.ok) return;
   const data = await res.json();
   (data.files || []).forEach(({ id, name }) => {
-    const pid = name.replace(/\.[^/.]+$/, '').trim();
+    const pid = name.replace(/\.[^/.]+$/, '').trim().replace(/^[A-Za-z]\d{2}-(?=\d)/, '');
     photoIndex[pid] = {
       thumbUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w400`,
       fullUrl:  `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
     };
   });
-  sessionStorage.setItem('drivePhotos_26.3', JSON.stringify(photoIndex));
+  sessionStorage.setItem('drivePhotos_26.4', JSON.stringify(photoIndex));
 }
 
 // Same sessionStorage key coach-login.js uses ('draft_tool_coach') — this
@@ -1248,11 +1394,11 @@ init();
   import { contactFor } from './player-contacts.js';
   import { getCompositeRank } from './firebase.js';
 
-  const VIDEOS_FOLDER_ID = '1oTuWp5fC5lVM7csgPt0lPr2_wEPuF2UM'; // Fall 2026 (26.3), see season-config.js
+  const VIDEOS_FOLDER_ID = '1osN9U1UJNwO-3Yg5pNs0_NGvDkxGQNfa'; // Winter 2026-27 (26.4), see season-config.js
   const videoIndex = {}; // player id -> Drive file id
 
   async function buildVideoIndex() {
-    const cached = sessionStorage.getItem('driveVideos_26.3');
+    const cached = sessionStorage.getItem('driveVideos_26.4');
     if (cached) { Object.assign(videoIndex, JSON.parse(cached)); return; }
     try {
       const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${VIDEOS_FOLDER_ID}' in parents`)}&fields=files(id,name)&key=AIzaSyAoIlK4ncTUeJjPeOYJLXuj2GoWnMge3X8`;
@@ -1260,9 +1406,9 @@ init();
       if (!res.ok) return;
       const data = await res.json();
       (data.files || []).forEach(({ id, name }) => {
-        videoIndex[name.replace(/\.[^/.]+$/, '').trim()] = id;
+        videoIndex[name.replace(/\.[^/.]+$/, '').trim().replace(/^[A-Za-z]\d{2}-(?=\d)/, '')] = id;
       });
-      sessionStorage.setItem('driveVideos_26.3', JSON.stringify(videoIndex));
+      sessionStorage.setItem('driveVideos_26.4', JSON.stringify(videoIndex));
     } catch { /* no video badge is a fine fallback, never block the page on this */ }
     // Tells the non-module lightbox a video index now exists, so it can
     // re-render the CURRENTLY OPEN slide's video button if one just became
@@ -1324,7 +1470,7 @@ init();
       if (TEAM_ADMINS.includes(coach.name)) return true;
       return coach.name === teamCoachName;
     },
-    contactFor: id => contactFor('26.3', id),
+    contactFor: id => contactFor('26.4', id),
     jerseyReady: () => jerseyReady,
     // team owner > admin > any other coach — same hierarchy/helper every
     // other page uses (coaches-config.js).

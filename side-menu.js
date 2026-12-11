@@ -86,7 +86,6 @@ async function startPendingBadge(link) {
 // and still open by direct URL — this only hides their menu links. To bring
 // one back, remove its file name from this list (or empty the list).
 const HIDDEN_PAGES = [
-  'draft-results.html',
   'schedules.html',
   'gameboard.html',
   'rotations.html',
