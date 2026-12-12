@@ -2479,19 +2479,20 @@ function wireWheel() {
 // side-menu link on every page performs the same check before navigating
 // here at all (see side-menu.js) so a logged-out click never even leaves
 // the current page.
-// Winter 2026-27 tryouts (2026-12-06): Draft Board is PUBLIC to view.
-// Editing still needs a coach login (canEdit() etc.). Set COACH_ONLY back to
-// true to restore the gate.
-const COACH_ONLY = false;
+// Winter 2026-27 tryouts (2026-12-06) it was PUBLIC to view.
+// 2026-12-12 (Levar): parents now use the app, so the Draft Board (board AND
+// Draft Pool) is coaches-only again. Guests get a notice with the Coach Login
+// button and stay on the page; logging in reloads it (coach-login.js).
+const COACH_ONLY = true;
 if (!COACH_ONLY || getCurrentCoach()) {
   init();
 } else {
   document.body.classList.add('coach-gate-active');
-  el('db-loading').classList.add('hidden');
   el('db-main').innerHTML = `
     <div class="coach-gate-notice">
-      <p>Coaches must login to view the Draft Board.</p>
-      <p class="coach-gate-sub">Taking you to the Player Directory…</p>
+      <p>Coaches only — please log in to view the Draft Board.</p>
+      <p><button type="button" class="btn-primary" id="btn-gate-login">Coach Login</button></p>
+      <p class="coach-gate-sub">Looking for the teams? See <a href="draft-results.html">Draft Results</a>.</p>
     </div>`;
-  setTimeout(() => { window.location.href = 'directory.html'; }, 1800);
+  el('btn-gate-login').addEventListener('click', () => el('btn-login')?.click());
 }

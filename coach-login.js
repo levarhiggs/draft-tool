@@ -103,6 +103,9 @@ async function attemptLogin() {
   // counted as having read it (primer.js records the view on coachChanged),
   // so they stay put.
   if (window.location.pathname.endsWith('/primer.html')) return;
+  // Draft Board is coaches-only (2026-12-12): a guest logging in from its
+  // "Coaches only" notice wants the board, so reload it in place.
+  if (window.location.pathname.endsWith('/draft-board.html')) { window.location.reload(); return; }
   window.location.href = 'draft-results.html';
 }
 

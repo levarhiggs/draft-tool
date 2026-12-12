@@ -869,12 +869,15 @@ export async function saveDefenseConfig(coachName, team, gameNum, config) {
 // loc/idx model (which days and hours exist, which Mullins slot is West vs.
 // East, how many slots each day/hour has) — none of that shape lives here,
 // only the mutable coach/tbd state per slot.
-function practiceScheduleRef() {
-  return doc(db, 'coaches', 'schedule_practice');
+// 2026-12-12: optional season suffix. No season = the original Fall 2026 doc
+// `schedule_practice` (left as-is); Winter 2026 reads `schedule_practice_26.4`.
+function practiceScheduleRef(season) {
+  return doc(db, 'coaches', season ? `schedule_practice_${season}` : 'schedule_practice');
 }
 
-export function subscribePracticeSchedule(callback) {
-  return onSnapshot(practiceScheduleRef(), snap => {
+export function subscribePracticeSchedule(season, callback) {
+  if (typeof season === 'function') { callback = season; season = null; }
+  return onSnapshot(practiceScheduleRef(season), snap => {
     callback(snap.exists() ? (snap.data().slots || {}) : null);
   }, err => {
     console.error('subscribePracticeSchedule error:', err);

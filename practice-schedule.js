@@ -4,7 +4,7 @@
 // drag-and-drop, Add Coach, and remove-by-double-click are NOT wired here —
 // out of scope for this pass per the user's direction ("bypass coding that
 // part" if it's a hiccup; ship the read-only view first).
-import { subscribePracticeSchedule, seedPracticeScheduleIfEmpty, swapPracticeSlots } from './firebase.js';
+import { subscribePracticeSchedule } from './firebase.js';
 
 // ── Static grid shape — which days/hours/courts exist. This does NOT change
 // season to season on its own; it's a fact about the two gyms' rented time,
@@ -76,66 +76,72 @@ const SLOT_LAYOUT = {
   },
 };
 
-// Seed data — the artifact's schedule as of 2026-09-20, written once into
-// Firestore if the doc doesn't exist yet (seedPracticeScheduleIfEmpty never
-// overwrites real data). Key scheme matches firebase.js's own comment:
-// "{day}|{hour}|{loc}|{idx}".
-const SEED_SLOTS = {
-  "Sunday|4-5|mullins|0":  { coach: "Kev",  tbd: false },
-  "Sunday|4-5|mullins|1":  { coach: null,   tbd: false },
-  "Sunday|5-6|mullins|0":  { coach: null,   tbd: false },
-  "Sunday|5-6|mullins|1":  { coach: null,   tbd: false },
-  "Sunday|6-7|mullins|0":  { coach: null,   tbd: false },
-  "Sunday|6-7|mullins|1":  { coach: null,   tbd: false },
+// Winter 2026 schedule (Levar's sheet, 2026-12-12). Blank = open slot. The
+// two "***" cells on the sheet (Mon 7-8 Glades, Sat 9-10 Mullins East) are
+// shown as TBD, same cells the Fall artifact marked TBD.
+//
+// Season-scoped doc (coaches/schedule_practice_{PRACTICE_SEASON}) so the Fall
+// doc is left untouched. Nothing writes it automatically any more: while the
+// doc doesn't exist, the page shows WINTER_SLOTS below straight from code. If
+// an admin editor is ever wired up, seed the doc first
+// (seedPracticeScheduleIfEmpty) and it takes over from these.
+const PRACTICE_SEASON = '26.4';
+const WINTER_SLOTS = {
+  "Sunday|4-5|mullins|0":      { coach: null, tbd: false },
+  "Sunday|4-5|mullins|1":      { coach: null, tbd: false },
+  "Sunday|5-6|mullins|0":      { coach: null, tbd: false },
+  "Sunday|5-6|mullins|1":      { coach: null, tbd: false },
+  "Sunday|6-7|mullins|0":      { coach: null, tbd: false },
+  "Sunday|6-7|mullins|1":      { coach: null, tbd: false },
 
-  "Monday|6-7|mullins|0":  { coach: "Kingston/Shaun", tbd: false },
-  "Monday|6-7|mullins|1":  { coach: "Micah",          tbd: false },
-  "Monday|6-7|glades|0":   { coach: "Sedat",          tbd: false },
-  "Monday|6-7|glades|1":   { coach: null,             tbd: false },
-  "Monday|7-8|mullins|0":  { coach: "Humberto", tbd: false },
-  "Monday|7-8|mullins|1":  { coach: "Paul",     tbd: false },
-  "Monday|7-8|mullins|2":  { coach: "X",        tbd: false },
-  "Monday|7-8|mullins|3":  { coach: "Ken",      tbd: false },
-  "Monday|7-8|glades|0":   { coach: "Craig",    tbd: false },
-  "Monday|7-8|glades|1":   { coach: null,       tbd: true  },
-  "Monday|8-9|glades|0":   { coach: null,       tbd: false },
-  "Monday|8-9|glades|1":   { coach: null,       tbd: false },
+  "Monday|6-7|mullins|0":      { coach: "Keith", tbd: false },
+  "Monday|6-7|mullins|1":      { coach: "Daven", tbd: false },
+  "Monday|6-7|glades|0":       { coach: null, tbd: false },
+  "Monday|6-7|glades|1":       { coach: null, tbd: false },
+  "Monday|7-8|mullins|0":      { coach: "Gabriel", tbd: false },
+  "Monday|7-8|mullins|1":      { coach: "Xavier", tbd: false },
+  "Monday|7-8|mullins|2":      { coach: "Sedat", tbd: false },
+  "Monday|7-8|mullins|3":      { coach: "Kingston", tbd: false },
+  "Monday|7-8|glades|0":       { coach: null, tbd: false },
+  "Monday|7-8|glades|1":       { coach: null, tbd: true  },
+  "Monday|8-9|glades|0":       { coach: null, tbd: false },
+  "Monday|8-9|glades|1":       { coach: null, tbd: false },
 
-  "Tuesday|6-7|glades|0":  { coach: null,          tbd: false },
-  "Tuesday|6-7|glades|1":  { coach: null,          tbd: false },
-  "Tuesday|7-8|glades|0":  { coach: null,          tbd: false },
-  "Tuesday|7-8|glades|1":  { coach: "Mason/Jaylen", tbd: false },
-  "Tuesday|8-9|glades|0":  { coach: null,          tbd: false },
-  "Tuesday|8-9|glades|1":  { coach: null,          tbd: false },
+  "Tuesday|6-7|glades|0":      { coach: "Craig", tbd: false },
+  "Tuesday|6-7|glades|1":      { coach: null, tbd: false },
+  "Tuesday|7-8|glades|0":      { coach: null, tbd: false },
+  "Tuesday|7-8|glades|1":      { coach: null, tbd: false },
+  "Tuesday|8-9|glades|0":      { coach: null, tbd: false },
+  "Tuesday|8-9|glades|1":      { coach: null, tbd: false },
 
-  "Wednesday|6-7|mullins|0": { coach: "Sedat", tbd: false },
-  "Wednesday|6-7|mullins|1": { coach: null,    tbd: false },
-  "Wednesday|6-7|glades|0":  { coach: null,    tbd: false },
-  "Wednesday|6-7|glades|1":  { coach: null,    tbd: false },
-  "Wednesday|7-8|mullins|0": { coach: "Humberto", tbd: false },
-  "Wednesday|7-8|mullins|1": { coach: null,       tbd: false },
-  "Wednesday|7-8|mullins|2": { coach: null,       tbd: false },
-  "Wednesday|7-8|mullins|3": { coach: null,       tbd: false },
-  "Wednesday|7-8|glades|0":  { coach: null,       tbd: false },
-  "Wednesday|7-8|glades|1":  { coach: null,       tbd: false },
-  "Wednesday|8-9|glades|0":  { coach: null,       tbd: false },
-  "Wednesday|8-9|glades|1":  { coach: null,       tbd: false },
+  "Wednesday|6-7|mullins|0":   { coach: "Daven", tbd: false },
+  "Wednesday|6-7|mullins|1":   { coach: "David", tbd: false },
+  "Wednesday|6-7|glades|0":    { coach: "Zeke", tbd: false },
+  "Wednesday|6-7|glades|1":    { coach: null, tbd: false },
+  "Wednesday|7-8|mullins|0":   { coach: "Levar", tbd: false },
+  "Wednesday|7-8|mullins|1":   { coach: "Chris V.", tbd: false },
+  "Wednesday|7-8|mullins|2":   { coach: "Gabriel", tbd: false },
+  "Wednesday|7-8|mullins|3":   { coach: null, tbd: false },
+  "Wednesday|7-8|glades|0":    { coach: "Keith", tbd: false },
+  "Wednesday|7-8|glades|1":    { coach: null, tbd: false },
+  "Wednesday|8-9|glades|0":    { coach: null, tbd: false },
+  "Wednesday|8-9|glades|1":    { coach: null, tbd: false },
 
-  "Thursday|6-7|glades|0": { coach: "Mason/Jaylen",  tbd: false },
-  "Thursday|6-7|glades|1": { coach: "Ken", tbd: false },
-  "Thursday|7-8|glades|0": { coach: "Kingston/Shaun",  tbd: false },
-  "Thursday|7-8|glades|1": { coach: null,  tbd: false },
-  "Thursday|8-9|glades|0": { coach: null,  tbd: false },
-  "Thursday|8-9|glades|1": { coach: null,  tbd: false },
+  "Thursday|6-7|glades|0":     { coach: null, tbd: false },
+  "Thursday|6-7|glades|1":     { coach: null, tbd: false },
+  "Thursday|7-8|glades|0":     { coach: null, tbd: false },
+  "Thursday|7-8|glades|1":     { coach: null, tbd: false },
+  "Thursday|8-9|glades|0":     { coach: null, tbd: false },
+  "Thursday|8-9|glades|1":     { coach: null, tbd: false },
 
-  "Saturday|9-10|mullins|0":  { coach: "Paul", tbd: false },
-  "Saturday|9-10|mullins|1":  { coach: null,   tbd: true  },
-  "Saturday|10-11|mullins|0": { coach: "David", tbd: false },
-  "Saturday|10-11|mullins|1": { coach: null,    tbd: false },
-  "Saturday|11-12|mullins|0": { coach: null, tbd: false },
-  "Saturday|11-12|mullins|1": { coach: null, tbd: false },
-  "Saturday|12-1|mullins|0":  { coach: null, tbd: false },
-  "Saturday|12-1|mullins|1":  { coach: null, tbd: false },
+  "Saturday|9-10|mullins|0":   { coach: null, tbd: false },
+  "Saturday|9-10|mullins|1":   { coach: null, tbd: true  },
+  "Saturday|10-11|mullins|0":  { coach: "Zeke", tbd: false },
+  "Saturday|10-11|mullins|1":  { coach: "Levar", tbd: false },
+  "Saturday|11-12|mullins|0":  { coach: null, tbd: false },
+  "Saturday|11-12|mullins|1":  { coach: null, tbd: false },
+  "Saturday|12-1|mullins|0":   { coach: null, tbd: false },
+  "Saturday|12-1|mullins|1":   { coach: null, tbd: false },
 };
 
 let liveSlots = null; // populated from Firestore on first snapshot
@@ -305,54 +311,12 @@ function build() {
   table.innerHTML = colgroup + thead + '<tbody>' + tbody + '</tbody>';
 }
 
-// ── One-time corrections ─────────────────────────────────────────────────────
-// The seed above only writes when the Firestore doc is ABSENT, so editing it
-// does nothing once the doc exists. Real schedule changes therefore need an
-// actual write. Until the admin UI lands (see PRACTICE_SCHEDULE_SPEC.md),
-// each change ships as an entry here: it checks whether the swap is still
-// needed, applies it once, and then no-ops forever after.
-//
-// Delete an entry once it's confirmed applied in production.
-const CORRECTIONS = [
-  {
-    // 2026-09-21: Kingston/Shaun and Ken traded Thursday Glades times.
-    id: 'thu-glades-kingston-ken-swap',
-    a: { key: 'Thursday|6-7|glades|1', was: 'Kingston/Shaun', now: 'Ken' },
-    b: { key: 'Thursday|7-8|glades|0', was: 'Ken', now: 'Kingston/Shaun' },
-  },
-];
-
-async function applyCorrections(slots) {
-  for (const c of CORRECTIONS) {
-    const a = slots[c.a.key], b = slots[c.b.key];
-    // Only fire when the data still matches the pre-swap state, so this
-    // can't clobber a later reassignment of either slot.
-    if (a?.coach !== c.a.was || b?.coach !== c.b.was) continue;
-    try {
-      await swapPracticeSlots(
-        c.a.key, c.a.now, false,
-        c.b.key, c.b.now, false,
-        'correction:' + c.id,
-      );
-    } catch (err) {
-      console.error(`correction ${c.id} failed:`, err);
-    }
-  }
-}
-
 // ── Boot ─────────────────────────────────────────────────────────────────────
-
-seedPracticeScheduleIfEmpty(SEED_SLOTS).catch(err =>
-  console.error('seedPracticeScheduleIfEmpty error:', err));
-
-let correctionsChecked = false;
-subscribePracticeSchedule(slots => {
-  liveSlots = slots || SEED_SLOTS;
+// (Fall's one-time CORRECTIONS were removed with the Winter switch — they
+// only ever touched the Fall doc.)
+subscribePracticeSchedule(PRACTICE_SEASON, slots => {
+  liveSlots = slots || WINTER_SLOTS;
   build();
-  if (slots && !correctionsChecked) {
-    correctionsChecked = true;
-    applyCorrections(slots);
-  }
 });
 
 build();

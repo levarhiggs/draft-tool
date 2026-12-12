@@ -81,16 +81,30 @@ async function startPendingBadge(link) {
 }
 
 // ── Temporarily hidden pages ─────────────────────────────────────────────────
-// Winter 2026-27 tryouts (2026-12-06): only Player Directory, Coach Rankings,
-// Draft Board, Playoffs and Standings show in the menu. The other pages are NOT deleted
+// Winter 2026-27 (updated 2026-12-12): Player Directory, Coach Rankings,
+// Draft Board (coaches only), Draft Results, Playoffs and Practice Schedule
+// show in the menu. The other pages are NOT deleted
 // and still open by direct URL — this only hides their menu links. To bring
 // one back, remove its file name from this list (or empty the list).
+// 2026-12-12 (Levar, parents now use the app): Standings hidden until team
+// colours are set and everyone has played a game; Practice Schedule shown;
+// Game Schedules stays hidden until the real schedule exists. Draft Board is
+// hidden for guests only — see COACH_ONLY_LINKS below.
 const HIDDEN_PAGES = [
   'schedules.html',
   'gameboard.html',
   'rotations.html',
-  'practice-schedule.html',
+  'standings.html',
 ];
+
+// Menu links shown only to a logged-in coach/admin. The page gates itself
+// too (draft-board.js COACH_ONLY) for anyone with the URL.
+const COACH_ONLY_LINKS = ['nav-draft-board'];
+function syncCoachOnlyLinks() {
+  const loggedIn = !!getCurrentCoach();
+  COACH_ONLY_LINKS.forEach(id =>
+    document.getElementById(id)?.classList.toggle('hidden', !loggedIn));
+}
 // (Media Inbox stays: it is admin-only and already hidden from everyone else.)
 
 function hideMenuPages() {
@@ -101,8 +115,11 @@ function hideMenuPages() {
 }
 
 document.addEventListener('coachChanged', syncAdminLinks);
+document.addEventListener('coachChanged', syncCoachOnlyLinks);
 document.addEventListener('DOMContentLoaded', hideMenuPages);
 hideMenuPages();
+document.addEventListener('DOMContentLoaded', syncCoachOnlyLinks);
+syncCoachOnlyLinks();
 document.addEventListener('DOMContentLoaded', syncAdminLinks);
 syncAdminLinks();
 
