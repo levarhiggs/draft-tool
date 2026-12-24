@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CSBC SJV Winter 2026 Draft Tool</title>
-  <meta property="og:title" content="CSBC SJV Winter 2026 Player Directory" />
-  <meta property="og:description" content="Player directory, coach rankings and draft board for CSBC SJV Winter 2026." />
-  <meta name="description" content="Player directory, coach rankings and draft board for CSBC SJV Winter 2026." />
+  <title>CSBC SJV Winter 2026</title>
+  <meta property="og:title" content="CSBC SJV Winter 2026" />
+  <meta property="og:description" content="Game schedule, standings, teams and practice times for CSBC SJV Winter 2026." />
+  <meta name="description" content="Game schedule, standings, teams and practice times for CSBC SJV Winter 2026." />
 
   <!--
     This file is intentionally page-agnostic — it is ONLY a redirect to
@@ -17,18 +17,17 @@
     match) and push. That's the only edit needed — every other page's own
     filename/content/nav links are untouched by this.
 
-    Current default: Player Directory (set 2026-12-06, Winter 2026-27 tryouts).
-    Before that: Playoffs (2026-11-17, Fall 2026 playoffs).
-    Coaches who log in are then sent on to their team's Coach Rankings
-    (player.html?team=…) — see coach-login.js.
+    Current default: Game Schedules (set 2026-12-24, Winter 2026 season).
+    Before that: Player Directory (2026-12-06, Winter tryouts/draft).
+    Where a coach lands after logging in is separate — see coach-login.js.
     Past/likely-next defaults for reference:
-      - schedules.html   — before a season starts / during the regular season
-      - directory.html   — during tryouts/draft season (current)
+      - schedules.html   — before a season starts / during the regular season (current)
+      - directory.html   — during tryouts/draft season
       - playoffs.html     — during playoffs
       - standings.html    — end of regular season, before playoffs
     Pick whichever page is most relevant to what's happening right now.
   -->
-  <meta http-equiv="refresh" content="0; url=directory.html" />
+  <meta http-equiv="refresh" content="0; url=schedules.html" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f1117" />
 </head>
@@ -36,8 +35,8 @@
   <script>
     // Primary redirect (meta-refresh above is the no-JS fallback — the two
     // must be kept in sync if this URL ever changes).
-    window.location.replace('directory.html');
+    window.location.replace('schedules.html');
   </script>
-  <p>Redirecting to the app… if nothing happens, <a href="directory.html" style="color:#4f8ef7;">click here</a>.</p>
+  <p>Redirecting to the app… if nothing happens, <a href="schedules.html" style="color:#4f8ef7;">click here</a>.</p>
 </body>
 </html>
