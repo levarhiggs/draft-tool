@@ -5,6 +5,7 @@
 // out of scope for this pass per the user's direction ("bypass coding that
 // part" if it's a hiccup; ship the read-only view first).
 import { subscribePracticeSchedule } from './firebase.js';
+import { teamColorsFor } from './coaches-config.js';
 
 // ── Static grid shape — which days/hours/courts exist. This does NOT change
 // season to season on its own; it's a fact about the two gyms' rented time,
@@ -76,7 +77,7 @@ const SLOT_LAYOUT = {
   },
 };
 
-// Winter 2026 schedule (Levar's sheet, 2026-12-12). Blank = open slot. The
+// Winter 2026 schedule (Levar's sheet, updated 2026-12-24). Blank = open slot. The
 // two "***" cells on the sheet (Mon 7-8 Glades, Sat 9-10 Mullins East) are
 // shown as TBD, same cells the Fall artifact marked TBD.
 //
@@ -87,7 +88,7 @@ const SLOT_LAYOUT = {
 // (seedPracticeScheduleIfEmpty) and it takes over from these.
 const PRACTICE_SEASON = '26.4';
 const WINTER_SLOTS = {
-  "Sunday|4-5|mullins|0":      { coach: null, tbd: false },
+  "Sunday|4-5|mullins|0":      { coach: "Chris V.", tbd: false },
   "Sunday|4-5|mullins|1":      { coach: null, tbd: false },
   "Sunday|5-6|mullins|0":      { coach: null, tbd: false },
   "Sunday|5-6|mullins|1":      { coach: null, tbd: false },
@@ -117,17 +118,17 @@ const WINTER_SLOTS = {
   "Wednesday|6-7|mullins|0":   { coach: "Daven", tbd: false },
   "Wednesday|6-7|mullins|1":   { coach: "David", tbd: false },
   "Wednesday|6-7|glades|0":    { coach: "Zeke", tbd: false },
-  "Wednesday|6-7|glades|1":    { coach: null, tbd: false },
+  "Wednesday|6-7|glades|1":    { coach: "Kingston", tbd: false },
   "Wednesday|7-8|mullins|0":   { coach: "Levar", tbd: false },
   "Wednesday|7-8|mullins|1":   { coach: "Chris V.", tbd: false },
   "Wednesday|7-8|mullins|2":   { coach: "Gabriel", tbd: false },
-  "Wednesday|7-8|mullins|3":   { coach: null, tbd: false },
+  "Wednesday|7-8|mullins|3":   { coach: "Sedat", tbd: false },
   "Wednesday|7-8|glades|0":    { coach: "Keith", tbd: false },
   "Wednesday|7-8|glades|1":    { coach: null, tbd: false },
   "Wednesday|8-9|glades|0":    { coach: null, tbd: false },
   "Wednesday|8-9|glades|1":    { coach: null, tbd: false },
 
-  "Thursday|6-7|glades|0":     { coach: null, tbd: false },
+  "Thursday|6-7|glades|0":     { coach: "Xavier", tbd: false },
   "Thursday|6-7|glades|1":     { coach: null, tbd: false },
   "Thursday|7-8|glades|0":     { coach: null, tbd: false },
   "Thursday|7-8|glades|1":     { coach: null, tbd: false },
@@ -140,7 +141,7 @@ const WINTER_SLOTS = {
   "Saturday|10-11|mullins|1":  { coach: "Levar", tbd: false },
   "Saturday|11-12|mullins|0":  { coach: null, tbd: false },
   "Saturday|11-12|mullins|1":  { coach: null, tbd: false },
-  "Saturday|12-1|mullins|0":   { coach: null, tbd: false },
+  "Saturday|12-1|mullins|0":   { coach: "David", tbd: false },
   "Saturday|12-1|mullins|1":   { coach: null, tbd: false },
 };
 
@@ -174,7 +175,11 @@ function chipHtml(entry) {
   if (entry.tbd) return `<span class="psched-chip tbd-chip">TBD</span>`;
   if (!entry.coach) return "";
   const name = escHtml(entry.coach);
-  return `<span class="psched-chip">${name}</span>`;
+  // Team colour dot, once the season's colours are assigned.
+  const color = teamColorsFor(PRACTICE_SEASON)[`Team ${entry.coach}`];
+  const dot = color
+    ? `<span class="psched-team-dot" style="background:${color.hex}" title="${escHtml(color.name)}"></span>` : '';
+  return `<span class="psched-chip">${dot}${name}</span>`;
 }
 
 /** Full venue name for a slot, including which Mullins court. */

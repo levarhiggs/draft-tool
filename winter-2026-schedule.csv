@@ -1,0 +1,56 @@
+Game #,Day,Date,Time,Visitor,Home,Location,FILTER,V,H,DESCR,V_SCORE,H_SCORE,WINNER,Final Score
+1,Tue,01/05 - Tue,6:00 PM,JV BOYS-11,JV BOYS-02,GYM EAST,,True Red,Neon Yellow,True Red vs. Neon Yellow,,,,-
+2,Tue,01/05 - Tue,6:50 PM,JV BOYS-10,JV BOYS-03,GYM EAST,,Gold,Carolina Blue,Gold vs. Carolina Blue,,,,-
+3,Tue,01/05 - Tue,7:40 PM,JV BOYS-09,JV BOYS-04,GYM EAST,,Lime Shock,Grey Concrete,Lime Shock vs. Grey Concrete,,,,-
+4,Tue,01/05 - Tue,6:00 PM,JV BOYS-08,JV BOYS-05,GYM MIDDLE,,Black,Maroon,Black vs. Maroon,,,,-
+5,Tue,01/05 - Tue,6:00 PM,JV BOYS-07,JV BOYS-06,GYM WEST,,White,Texas Orange,White vs. Texas Orange,,,,-
+6,Wed,01/06 - Wed,6:50 PM,JV BOYS-02,JV BOYS-01,GYM EAST,,Neon Yellow,Purple,Neon Yellow vs. Purple,,,,-
+7,Wed,01/06 - Wed,7:40 PM,JV BOYS-11,JV BOYS-04,GYM EAST,,True Red,Grey Concrete,True Red vs. Grey Concrete,,,,-
+8,Wed,01/06 - Wed,6:50 PM,JV BOYS-10,JV BOYS-05,GYM MIDDLE,,Gold,Maroon,Gold vs. Maroon,,,,-
+9,Thu,01/07 - Thu,6:00 PM,JV BOYS-09,JV BOYS-06,GYM MIDDLE,,Lime Shock,Texas Orange,Lime Shock vs. Texas Orange,,,,-
+10,Thu,01/07 - Thu,6:00 PM,JV BOYS-08,JV BOYS-07,GYM WEST,,Black,White,Black vs. White,,,,-
+11,Tue,01/12 - Tue,6:00 PM,JV BOYS-03,JV BOYS-01,GYM EAST,,Carolina Blue,Purple,Carolina Blue vs. Purple,,,,-
+12,Tue,01/12 - Tue,6:50 PM,JV BOYS-02,JV BOYS-04,GYM EAST,,Neon Yellow,Grey Concrete,Neon Yellow vs. Grey Concrete,,,,-
+13,Tue,01/12 - Tue,7:40 PM,JV BOYS-11,JV BOYS-06,GYM EAST,,True Red,Texas Orange,True Red vs. Texas Orange,,,,-
+14,Tue,01/12 - Tue,6:00 PM,JV BOYS-10,JV BOYS-07,GYM MIDDLE,,Gold,White,Gold vs. White,,,,-
+15,Tue,01/12 - Tue,6:00 PM,JV BOYS-09,JV BOYS-08,GYM WEST,,Lime Shock,Black,Lime Shock vs. Black,,,,-
+16,Wed,01/13 - Wed,6:50 PM,JV BOYS-04,JV BOYS-01,GYM EAST,,Grey Concrete,Purple,Grey Concrete vs. Purple,,,,-
+17,Wed,01/13 - Wed,7:40 PM,JV BOYS-03,JV BOYS-05,GYM EAST,,Carolina Blue,Maroon,Carolina Blue vs. Maroon,,,,-
+18,Wed,01/13 - Wed,6:50 PM,JV BOYS-02,JV BOYS-06,GYM MIDDLE,,Neon Yellow,Texas Orange,Neon Yellow vs. Texas Orange,,,,-
+19,Thu,01/14 - Thu,6:00 PM,JV BOYS-11,JV BOYS-08,GYM MIDDLE,,True Red,Black,True Red vs. Black,,,,-
+20,Thu,01/14 - Thu,6:00 PM,JV BOYS-10,JV BOYS-09,GYM WEST,,Gold,Lime Shock,Gold vs. Lime Shock,,,,-
+21,Tue,01/19 - Tue,6:00 PM,JV BOYS-05,JV BOYS-01,GYM EAST,,Maroon,Purple,Maroon vs. Purple,,,,-
+22,Tue,01/19 - Tue,6:50 PM,JV BOYS-04,JV BOYS-06,GYM EAST,,Grey Concrete,Texas Orange,Grey Concrete vs. Texas Orange,,,,-
+23,Tue,01/19 - Tue,7:40 PM,JV BOYS-03,JV BOYS-07,GYM EAST,,Carolina Blue,White,Carolina Blue vs. White,,,,-
+24,Tue,01/19 - Tue,6:00 PM,JV BOYS-02,JV BOYS-08,GYM MIDDLE,,Neon Yellow,Black,Neon Yellow vs. Black,,,,-
+25,Tue,01/19 - Tue,6:00 PM,JV BOYS-11,JV BOYS-10,GYM WEST,,True Red,Gold,True Red vs. Gold,,,,-
+26,Wed,01/20 - Wed,6:50 PM,JV BOYS-06,JV BOYS-01,GYM EAST,,Texas Orange,Purple,Texas Orange vs. Purple,,,,-
+27,Wed,01/20 - Wed,7:40 PM,JV BOYS-05,JV BOYS-07,GYM EAST,,Maroon,White,Maroon vs. White,,,,-
+28,Wed,01/20 - Wed,6:50 PM,JV BOYS-04,JV BOYS-08,GYM MIDDLE,,Grey Concrete,Black,Grey Concrete vs. Black,,,,-
+29,Thu,01/21 - Thu,6:00 PM,JV BOYS-03,JV BOYS-09,GYM MIDDLE,,Carolina Blue,Lime Shock,Carolina Blue vs. Lime Shock,,,,-
+30,Thu,01/21 - Thu,6:00 PM,JV BOYS-02,JV BOYS-10,GYM WEST,,Neon Yellow,Gold,Neon Yellow vs. Gold,,,,-
+31,Tue,01/26 - Tue,6:00 PM,JV BOYS-07,JV BOYS-01,GYM EAST,,White,Purple,White vs. Purple,,,,-
+32,Tue,01/26 - Tue,6:50 PM,JV BOYS-06,JV BOYS-08,GYM EAST,,Texas Orange,Black,Texas Orange vs. Black,,,,-
+33,Tue,01/26 - Tue,7:40 PM,JV BOYS-05,JV BOYS-09,GYM EAST,,Maroon,Lime Shock,Maroon vs. Lime Shock,,,,-
+34,Tue,01/26 - Tue,6:00 PM,JV BOYS-04,JV BOYS-10,GYM MIDDLE,,Grey Concrete,Gold,Grey Concrete vs. Gold,,,,-
+35,Tue,01/26 - Tue,6:00 PM,JV BOYS-03,JV BOYS-11,GYM WEST,,Carolina Blue,True Red,Carolina Blue vs. True Red,,,,-
+36,Wed,01/27 - Wed,6:50 PM,JV BOYS-08,JV BOYS-01,GYM EAST,,Black,Purple,Black vs. Purple,,,,-
+37,Wed,01/27 - Wed,7:40 PM,JV BOYS-07,JV BOYS-09,GYM EAST,,White,Lime Shock,White vs. Lime Shock,,,,-
+38,Wed,01/27 - Wed,6:50 PM,JV BOYS-06,JV BOYS-10,GYM MIDDLE,,Texas Orange,Gold,Texas Orange vs. Gold,,,,-
+39,Thu,01/28 - Thu,6:00 PM,JV BOYS-05,JV BOYS-11,GYM MIDDLE,,Maroon,True Red,Maroon vs. True Red,,,,-
+40,Thu,01/28 - Thu,6:00 PM,JV BOYS-03,JV BOYS-02,GYM WEST,,Carolina Blue,Neon Yellow,Carolina Blue vs. Neon Yellow,,,,-
+41,Tue,02/02 - Tue,6:50 PM,JV BOYS-09,JV BOYS-01,GYM EAST,,Lime Shock,Purple,Lime Shock vs. Purple,,,,-
+42,Tue,02/02 - Tue,7:40 PM,JV BOYS-08,JV BOYS-10,GYM EAST,,Black,Gold,Black vs. Gold,,,,-
+43,Tue,02/02 - Tue,8:30 PM,JV BOYS-07,JV BOYS-11,GYM EAST,,White,True Red,White vs. True Red,,,,-
+44,Tue,02/02 - Tue,6:00 PM,JV BOYS-05,JV BOYS-02,GYM MIDDLE,,Maroon,Neon Yellow,Maroon vs. Neon Yellow,,,,-
+45,Tue,02/02 - Tue,6:00 PM,JV BOYS-04,JV BOYS-03,GYM WEST,,Grey Concrete,Carolina Blue,Grey Concrete vs. Carolina Blue,,,,-
+46,Wed,02/03 - Wed,6:50 PM,JV BOYS-10,JV BOYS-01,GYM EAST,,Gold,Purple,Gold vs. Purple,,,,-
+47,Wed,02/03 - Wed,7:40 PM,JV BOYS-09,JV BOYS-11,GYM EAST,,Lime Shock,True Red,Lime Shock vs. True Red,,,,-
+48,Wed,02/03 - Wed,6:50 PM,JV BOYS-07,JV BOYS-02,GYM MIDDLE,,White,Neon Yellow,White vs. Neon Yellow,,,,-
+49,Thu,02/04 - Thu,6:00 PM,JV BOYS-06,JV BOYS-03,GYM MIDDLE,,Texas Orange,Carolina Blue,Texas Orange vs. Carolina Blue,,,,-
+50,Thu,02/04 - Thu,6:00 PM,JV BOYS-05,JV BOYS-04,GYM WEST,,Maroon,Grey Concrete,Maroon vs. Grey Concrete,,,,-
+51,Tue,02/09 - Tue,6:00 PM,JV BOYS-11,JV BOYS-01,GYM EAST,,True Red,Purple,True Red vs. Purple,,,,-
+52,Tue,02/09 - Tue,6:50 PM,JV BOYS-09,JV BOYS-02,GYM EAST,,Lime Shock,Neon Yellow,Lime Shock vs. Neon Yellow,,,,-
+53,Tue,02/09 - Tue,7:40 PM,JV BOYS-08,JV BOYS-03,GYM EAST,,Black,Carolina Blue,Black vs. Carolina Blue,,,,-
+54,Tue,02/09 - Tue,6:50 PM,JV BOYS-07,JV BOYS-04,GYM WEST,,White,Grey Concrete,White vs. Grey Concrete,,,,-
+55,Tue,02/09 - Tue,6:00 PM,JV BOYS-06,JV BOYS-05,GYM WEST,,Texas Orange,Maroon,Texas Orange vs. Maroon,,,,-

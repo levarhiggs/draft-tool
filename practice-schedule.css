@@ -236,3 +236,14 @@
 @media (max-width: 600px) {
   #psched-table { font-size: 0.76rem; }
 }
+
+/* Team colour dot in front of a coach's name */
+.psched-team-dot {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.7);
+  flex-shrink: 0;
+}

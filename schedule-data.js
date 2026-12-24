@@ -7,7 +7,7 @@
 // season has no schedule yet (released ~1 week before games). Until then these
 // pages keep showing the previous season's completed games.
 // See SCHEDULE_SEASON in season-config.js for how to flip this over.
-import { scheduleSeason, getSeason, cacheKey } from './season-config.js';
+import { scheduleSeason, getSeason, cacheKey, gameYear } from './season-config.js';
 
 const SEASON = scheduleSeason();
 
@@ -84,28 +84,12 @@ function splitCSVLine(line) {
 
 // ── Date helpers ───────────────────────────────────────────────────────────────
 
-// Turns "07/07 - Tue" + "6:30 PM" into a real JS Date. No year is present in
-// the sheet, so we assume the current calendar year.
-//
-// A previous version of this function auto-rolled to "next year" whenever a
-// parsed date landed more than ~60 days in the past, intended to keep a
-// schedule published BEFORE a season started from misreading early dates as
-// "last year." In practice this backfired once the season itself ran long
-// past that 60-day window: by ~60 days after the season started, EVERY game
-// (including ones already played) started reading as more than 60 days in
-// the past and got silently bumped a full year forward (e.g. discovered
-// 2026-09-07: a season that ran 07/07-08/10/2026 was rendering as July 2027
-// on the calendar). The heuristic had no way to distinguish "this sheet is
-// for next year" from "this season is just over now" — it's being removed
-// rather than patched with a wider window, since any fixed window will
-// eventually hit the same failure mode again as more time passes.
-//
-// Once the multi-season work lands (see _local/PRODUCT_SPEC.md's
-// "Multi-Season Architecture"), each season's schedule will carry its own
-// explicit year/season code instead of asking this function to guess it —
-// this plain current-year assumption is the correct interim behavior until
-// then, not a permanent design.
-export function parseGameDate(dateStr, timeStr) {
+// Turns "07/07 - Tue" + "6:30 PM" into a real JS Date. The sheet carries no
+// year, so it comes from the season code (see gameYear in season-config.js) —
+// never from today's date. Guessing from "now" broke twice: a "roll to next
+// year if >60 days past" rule threw a finished Summer season into 2027, and
+// plain current-year would put Winter's January games 11 months in the past.
+export function parseGameDate(dateStr, timeStr, code = SEASON.code) {
   if (!dateStr) return null;
 
   const dateMatch = String(dateStr).match(/(\d{1,2})\/(\d{1,2})/);
@@ -125,6 +109,5 @@ export function parseGameDate(dateStr, timeStr) {
     }
   }
 
-  const year = new Date().getFullYear();
-  return new Date(year, month - 1, day, hours, minutes);
+  return new Date(gameYear(code, month), month - 1, day, hours, minutes);
 }

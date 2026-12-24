@@ -466,8 +466,8 @@ button.lightbox-video-btn.hidden{display:none}
 /*  WINTER 2026-27 (26.4) — FINAL DRAFT RESULTS  --------------------------
     Drafted 2026-12-10 on the offline kit (no Wi-Fi), transcribed from the
     commissioner's final board. 11 teams x 8 picks = 88 players; #89 Jayden
-    Charite was not drafted. Team colors are not assigned yet, so every team
-    uses the same neutral color and is named after its coach until they are.
+    Charite was not drafted. Team colors assigned 2026-12-24 (league
+    team numbers/colors); keep in step with TEAM_COLORS_BY_SEASON['26.4'].
     Ids are Winter ids; PHOTOS_FOLDER_ID is the Winter photos folder (files
     named W26-NN, prefix stripped in buildPhotoIndex).
 --------------------------------------------------------------------------- */
@@ -477,7 +477,7 @@ const DRIVE_API_KEY    = 'AIzaSyAoIlK4ncTUeJjPeOYJLXuj2GoWnMge3X8';
 
 const TEAMS = [
   {
-    coach:"Coach Keith", num:1, color:"#2D6A99", colorName:"Keith",
+    coach:"Coach Keith", num:1, color:"#7B3FA0", colorName:"Purple",
     players:[
       {id:"72",name:"Zachary Simmons",pick:1},
       {id:"23",name:"Gael Valverde-Edman",pick:2},
@@ -490,7 +490,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Sedat", num:2, color:"#2D6A99", colorName:"Sedat",
+    coach:"Coach Sedat", num:2, color:"#F5EA0A", colorName:"Neon Yellow",
     players:[
       {id:"78",name:"Jemal Brown",pick:1},
       {id:"50",name:"Xander Franqui",pick:2},
@@ -503,7 +503,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Craig", num:3, color:"#2D6A99", colorName:"Craig",
+    coach:"Coach Craig", num:3, color:"#B4E1FA", colorName:"Carolina Blue",
     players:[
       {id:"84",name:"Landon Dubreuze",pick:1},
       {id:"65",name:"Angel Forero",pick:2},
@@ -516,7 +516,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Kingston", num:4, color:"#2D6A99", colorName:"Kingston",
+    coach:"Coach Kingston", num:4, color:"#8C8C8C", colorName:"Grey Concrete",
     players:[
       {id:"10",name:"David Martin",pick:1},
       {id:"43",name:"Raylan Williams",pick:2},
@@ -529,7 +529,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Gabriel", num:5, color:"#2D6A99", colorName:"Gabriel",
+    coach:"Coach Gabriel", num:5, color:"#7A3B2E", colorName:"Maroon",
     players:[
       {id:"40",name:"Keanu Greathouse",pick:1},
       {id:"74",name:"Richard Koke",pick:2},
@@ -542,7 +542,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Xavier", num:6, color:"#2D6A99", colorName:"Xavier",
+    coach:"Coach Xavier", num:6, color:"#BF5700", colorName:"Texas Orange",
     players:[
       {id:"82",name:"Andre Bryan",pick:1},
       {id:"71",name:"Kaden Charles",pick:2},
@@ -555,7 +555,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach David", num:7, color:"#2D6A99", colorName:"David",
+    coach:"Coach David", num:7, color:"#FFFFFF", colorName:"White",
     players:[
       {id:"11",name:"David Hinds",pick:1},
       {id:"12",name:"Robins Simon",pick:2},
@@ -568,7 +568,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Zeke", num:8, color:"#2D6A99", colorName:"Zeke",
+    coach:"Coach Zeke", num:8, color:"#0A0A0A", colorName:"Black",
     players:[
       {id:"59",name:"Ryan Dashoush",pick:1},
       {id:"81",name:"Jaxon Perry",pick:2},
@@ -581,7 +581,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Levar", num:9, color:"#2D6A99", colorName:"Levar",
+    coach:"Coach Levar", num:9, color:"#8BC98A", colorName:"Lime Shock",
     players:[
       {id:"56",name:"Jace McIver",pick:1},
       {id:"63",name:"Levar Higgs",pick:2},
@@ -594,7 +594,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Daven", num:10, color:"#2D6A99", colorName:"Daven",
+    coach:"Coach Daven", num:10, color:"#F5A623", colorName:"Gold",
     players:[
       {id:"32",name:"Sebastian Fernandez",pick:1},
       {id:"22",name:"Gabriel Silva",pick:2},
@@ -607,7 +607,7 @@ const TEAMS = [
     ]
   },
   {
-    coach:"Coach Chris V.", num:11, color:"#2D6A99", colorName:"Chris V.",
+    coach:"Coach Chris V.", num:11, color:"#E30613", colorName:"True Red",
     players:[
       {id:"13",name:"Lucas Fields",pick:1},
       {id:"42",name:"Troy Montgomery",pick:2},
@@ -867,7 +867,7 @@ function renderTeam(t) {
     <div class="team-card">
       <div class="team-header">
         <div class="team-number" style="background:${t.color};color:${textColor};border:1.5px solid var(--border)">${t.num}</div>
-        <div class="team-name">${t.coach} — Team ${t.colorName}</div>
+        <div class="team-name">${t.coach} — ${t.colorName}</div>
       </div>
       <div class="player-list">${tiles}</div>
     </div>`;
@@ -961,7 +961,7 @@ function showLightboxSlide() {
 
   const jerseyNum = bridge && bridge.jerseyReady() ? bridge.jerseyFor(p.id, lbTeamCoach) : null;
   document.getElementById('lightbox-name').textContent = jerseyNum == null ? displayName : `${displayName} #${jerseyNum}`;
-  document.getElementById('lightbox-sub').textContent = team ? `${team.coach} — Team ${team.colorName}` : '';
+  document.getElementById('lightbox-sub').textContent = team ? `${team.coach} — ${team.colorName}` : '';
 
   const phoneEl = document.getElementById('lightbox-phone');
   const canSeePhone = bridge && bridge.canSeePhone(lbTeamCoach);

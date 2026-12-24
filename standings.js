@@ -68,8 +68,11 @@ function winPct(s) {
 function initials(team) {
   // "Team Alfred-Levar" -> "ALF" (strip "Team ", take first 3 letters of
   // what remains, ignoring the hyphen).
-  const raw = team.replace(/^Team\s+/, '').replace(/[^A-Za-z]/g, '');
-  return raw.slice(0, 3).toUpperCase();
+  // Two teams sharing those letters (David / Daven) get up to 5 instead.
+  const letters = t => t.replace(/^Team\s+/, '').replace(/[^A-Za-z]/g, '').toUpperCase();
+  const short = letters(team).slice(0, 3);
+  const clash = ALL_TEAMS.some(t => t !== team && letters(t).slice(0, 3) === short);
+  return clash ? letters(team).slice(0, 5) : short;
 }
 
 function renderMatrix(stats, h2h, scheduledPairs) {
@@ -228,6 +231,17 @@ async function init() {
   await buildIconIndex();
   const { stats, h2h, scheduledPairs } = await loadStandingsData();
 
+  document.getElementById('stand-empty-state').classList.add('hidden');
+
+  // Same rule as Gameboard's podium: no rankings off a partial first round.
+  const waiting = ALL_TEAMS.filter(t => stats[t].gamesPlayed === 0).length;
+  if (waiting > 0) {
+    document.getElementById('stand-pending-progress').textContent =
+      `${ALL_TEAMS.length - waiting} of ${ALL_TEAMS.length} teams have played so far.`;
+    document.getElementById('stand-pending').classList.remove('hidden');
+    return;
+  }
+
   const gamesPlayed = Object.values(stats).reduce((sum, s) => sum + s.gamesPlayed, 0) / 2;
   document.getElementById('stand-snapshot').textContent =
     `Standings as of ${new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}, through ${gamesPlayed} game${gamesPlayed === 1 ? '' : 's'}.`;
@@ -235,7 +249,7 @@ async function init() {
   renderMatrix(stats, h2h, scheduledPairs);
   wireCellTooltip();
 
-  document.getElementById('stand-empty-state').classList.add('hidden');
+  document.getElementById('stand-content').classList.remove('hidden');
   document.getElementById('stand-matrix-wrap').classList.remove('hidden');
 }
 

@@ -68,7 +68,9 @@ export const SEASONS = {
     status:      'active',
     sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRZgfUdSAtPNEDg40Ydcz_sSpXipInoMYabdiraVf8Gx2iOq9IXD_aVH4FyIXOC73qzLeu7KzdTBxPp/pub?gid=0&single=true&output=csv',
     sheetCsvFallbackUrl: 'winter-2026-roster.csv',
-    scheduleCsvUrl: '',
+    // Committed in this repo (built from the league's published JV Boys
+    // schedule), not a Google Sheet. Same columns as the Fall sheet.
+    scheduleCsvUrl: 'winter-2026-schedule.csv',
     // "CSBC Winter 2026-27 Photos/Videos" in Levar's My Drive (2026-12-06).
     // Photos seeded with each returning player's latest photo (W26-NN.jpg)
     // and "No Image Available" placeholders for everyone else.
@@ -84,10 +86,9 @@ export const SEASONS = {
 // Schedules/Gameboard/Standings/Playoffs must keep showing the previous
 // season's completed games rather than rendering empty.
 //
-// Winter 2026-27 tryouts/draft: roster is 26.4, but there is no Winter
-// schedule yet, so the schedule-driven pages stay on Fall 2026. Flip back to
-// CURRENT_SEASON once the Winter schedule sheet is published.
-export const SCHEDULE_SEASON = '26.3';
+// Winter 2026 schedule published 2026-12-24, so this follows CURRENT_SEASON
+// again. Pin it to the finished season's code during the next tryouts/draft.
+export const SCHEDULE_SEASON = CURRENT_SEASON;
 
 // ── Accessors ────────────────────────────────────────────────────────────────
 
@@ -101,6 +102,17 @@ export function currentSeason() {
 
 export function scheduleSeason() {
   return SEASONS[SCHEDULE_SEASON];
+}
+
+/**
+ * Calendar year of a game played in `month` (1-12) of a season. Schedule dates
+ * carry no year ("01/09 - Sat"), and Winter (.4) runs past New Year: "26.4"
+ * December games are 2026, January-June games are 2027.
+ */
+export function gameYear(code, month) {
+  const [yy, type] = String(code).split('.');
+  const year = 2000 + Number(yy);
+  return type === '4' && month <= 6 ? year + 1 : year;
 }
 
 /** Season codes, newest first — for a season switcher UI. */

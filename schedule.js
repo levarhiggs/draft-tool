@@ -31,11 +31,9 @@ async function init() {
 
 // Loads a season's games (default schedule season on first call, or
 // whichever season the switcher picks afterward), resets the calendar to
-// that season's own first game month, and re-renders. Overrides are keyed
-// by game number and NOT season-scoped in Firestore (see getScheduleGame),
-// but game numbers reset each season anyway, so clearing the cache on every
-// season switch avoids one season's cached override bleeding onto another
-// season's same-numbered game.
+// that season's own first game month, and re-renders. Overrides are cached by
+// bare game number, which resets each season, so the cache is cleared on every
+// season switch to keep one season's result off another's same-numbered game.
 async function loadSeason(code) {
   currentSeasonCode = code;
   overrides = {};
@@ -48,7 +46,7 @@ async function loadSeason(code) {
   try {
     allGames = code === SCHEDULE_SEASON_CODE ? await fetchSchedule() : await fetchScheduleForSeason(code);
     allGames.forEach(g => {
-      g._date = parseGameDate(g[COL.DATE], g[COL.TIME]);
+      g._date = parseGameDate(g[COL.DATE], g[COL.TIME], code);
       g._gameNum = g[COL.GAME];
     });
   } catch (err) {
@@ -256,10 +254,14 @@ function effectiveGameData(game) {
 }
 
 async function ensureOverridesLoaded(games) {
-  const toFetch = games.filter(g => !(g._gameNum in overrides));
+  // Captured up front: if the viewer switches season mid-fetch, late results
+  // must land in the old season's (discarded) cache, not the new one's.
+  const code = currentSeasonCode;
+  const cache = overrides;
+  const toFetch = games.filter(g => !(g._gameNum in cache));
   await Promise.all(toFetch.map(async g => {
-    const data = await getScheduleGame(g._gameNum);
-    overrides[g._gameNum] = data; // may be null — cached either way
+    const data = await getScheduleGame(g._gameNum, code);
+    cache[g._gameNum] = data; // may be null — cached either way
   }));
 }
 
@@ -406,6 +408,12 @@ function renderCalendar(games) {
     monthLabel.textContent = '';
     return;
   }
+
+  // Wide columns for weekdays this season plays on, slim for the rest. From all
+  // games, not the filtered ones, so columns don't shift when picking a team.
+  const gameDays = new Set(allGames.filter(g => g._date).map(g => g._date.getDay()));
+  document.getElementById('sched-calendar-wrap').style.setProperty('--sched-cal-cols',
+    [0, 1, 2, 3, 4, 5, 6].map(d => `var(--sched-cal-${gameDays.has(d) ? '' : 'slim-'}day-w)`).join(' '));
 
   const gamesByDate = {}; // 'YYYY-MM-DD' -> [games]
   dated.forEach(g => {

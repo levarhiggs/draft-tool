@@ -2441,13 +2441,10 @@ main {
 }
 
 :root {
-  /* Sun/Mon/Tue/Wed/Sat are where every Fall 2026 game actually falls —
-     Thu/Fri have zero scheduled games this season, so they're narrowed to
-     just fit a day label/number and that freed width goes to the other 5
-     columns instead. Same total table width as the old equal-7 layout
-     (~672px), just redistributed. Entering a score used to get truncated
-     by .sched-cal-score's max-width at the old equal 96px column (caught
-     2026-09-30) — revisit this split if game days ever change. */
+  /* Days with games get a full-width column; days without are narrowed to
+     just fit a day number. Which days those are changes every season, so
+     schedule.js sets --sched-cal-cols from the season's own games. The full
+     width is what a played score needs without truncating (2026-09-30). */
   --sched-cal-day-w: 115px;
   --sched-cal-slim-day-w: 48px;
 }
@@ -2455,11 +2452,7 @@ main {
 .sched-cal-weekdays,
 .sched-cal-week-row {
   display: grid;
-  grid-template-columns:
-    var(--sched-cal-day-w) var(--sched-cal-day-w) var(--sched-cal-day-w)
-    var(--sched-cal-day-w)
-    var(--sched-cal-slim-day-w) var(--sched-cal-slim-day-w)
-    var(--sched-cal-day-w);
+  grid-template-columns: var(--sched-cal-cols, repeat(7, var(--sched-cal-day-w)));
   gap: 4px;
   width: fit-content;
   margin: 0 auto;

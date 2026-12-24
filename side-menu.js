@@ -86,24 +86,20 @@ async function startPendingBadge(link) {
 // show in the menu. The other pages are NOT deleted
 // and still open by direct URL — this only hides their menu links. To bring
 // one back, remove its file name from this list (or empty the list).
-// 2026-12-12 (Levar, parents now use the app): Standings hidden until team
-// colours are set and everyone has played a game; Practice Schedule shown;
-// Game Schedules stays hidden until the real schedule exists. Draft Board is
-// hidden for guests only — see COACH_ONLY_LINKS below.
-const HIDDEN_PAGES = [
-  'schedules.html',
-  'gameboard.html',
-  'rotations.html',
-  'standings.html',
-];
+// 2026-12-24 (Winter schedule out): nothing hidden any more. Standings and the
+// Gameboard podium show their own "not yet" message until every team has
+// played. Coach tools are hidden for guests only — see COACH_ONLY_PAGE_LINKS.
+const HIDDEN_PAGES = [];
 
 // Menu links shown only to a logged-in coach/admin. The page gates itself
 // too (draft-board.js COACH_ONLY) for anyone with the URL.
-const COACH_ONLY_LINKS = ['nav-draft-board'];
+const COACH_ONLY_PAGE_LINKS = ['draft-board.html', 'gameboard.html', 'rotations.html'];
 function syncCoachOnlyLinks() {
   const loggedIn = !!getCurrentCoach();
-  COACH_ONLY_LINKS.forEach(id =>
-    document.getElementById(id)?.classList.toggle('hidden', !loggedIn));
+  document.querySelectorAll('#side-menu a.side-menu-link').forEach(a => {
+    const page = (a.getAttribute('href') || '').split(/[?#]/)[0];
+    if (COACH_ONLY_PAGE_LINKS.includes(page)) a.classList.toggle('hidden', !loggedIn);
+  });
 }
 // (Media Inbox stays: it is admin-only and already hidden from everyone else.)
 

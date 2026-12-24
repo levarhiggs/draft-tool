@@ -388,6 +388,21 @@ const TEAM_COLORS_BY_SEASON = {
     'Team David':         { name: 'Gold',          hex: '#F5A623' },
     'Team Paul':          { name: 'True Red',      hex: '#E30613' },
   },
+
+  // Winter 2026: names match the league schedule (winter-2026-schedule.csv).
+  '26.4': {
+    'Team Keith':      { name: 'Purple',        hex: '#7B3FA0' },
+    'Team Sedat':      { name: 'Neon Yellow',   hex: '#F5EA0A' },
+    'Team Craig':      { name: 'Carolina Blue', hex: '#B4E1FA' },
+    'Team Kingston':   { name: 'Grey Concrete', hex: '#8C8C8C', shortName: 'Grey' },
+    'Team Gabriel':    { name: 'Maroon',        hex: '#7A3B2E' },
+    'Team Xavier':     { name: 'Texas Orange',  hex: '#BF5700' },
+    'Team David':      { name: 'White',         hex: '#FFFFFF' },
+    'Team Zeke':       { name: 'Black',         hex: '#0A0A0A' },
+    'Team Levar':      { name: 'Lime Shock',    hex: '#8BC98A', shortName: 'Lime' },
+    'Team Daven':      { name: 'Gold',          hex: '#F5A623' },
+    'Team Chris V.':   { name: 'True Red',      hex: '#E30613' },
+  },
 };
 
 // Coaches allowed to view and change Team Assignment and mark No Shows.
@@ -430,8 +445,19 @@ const TEAMS_BY_SEASON = {
     'Undrafted',
   ],
 
-  // Winter 2026-27: no teams until the draft.
+  // Winter 2026, from the final draft board (2026-12-10), in board order.
   '26.4': [
+    'Team Keith',
+    'Team Sedat',
+    'Team Craig',
+    'Team Kingston',
+    'Team Gabriel',
+    'Team Xavier',
+    'Team David',
+    'Team Zeke',
+    'Team Levar',
+    'Team Daven',
+    'Team Chris V.',
     'Undrafted',
   ],
 };

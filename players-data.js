@@ -204,6 +204,7 @@ export async function buildIconIndex() {
 // Add more pairs here if another new color shows up with no icon of its own.
 const ICON_NAME_ALIASES = {
   'Burnt Orange': 'Deep Orange',
+  'Texas Orange': 'Deep Orange',
 };
 
 export function iconUrl(colorName) {

@@ -503,9 +503,12 @@ function scheduleGameRef(gameNum) {
   return doc(db, 'scheduleGames', sid(gameNum));
 }
 
-export async function getScheduleGame(gameNum) {
+// `code` lets the Schedules season switcher read a past season's results; game
+// numbers restart at 1 every season, so the code is what tells them apart.
+export async function getScheduleGame(gameNum, code = SEASON_CODE) {
   try {
-    const snap = await getDoc(scheduleGameRef(gameNum));
+    const id = code === LEGACY_SEASON ? String(gameNum) : `${code}__${gameNum}`;
+    const snap = await getDoc(doc(db, 'scheduleGames', id));
     return snap.exists() ? snap.data() : null;
   } catch (err) {
     console.error('getScheduleGame error:', err);

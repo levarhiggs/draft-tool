@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Standings — CSBC 2026 SJV Summer Directory</title>
-  <meta property="og:title" content="Standings — CSBC 2026 SJV Summer Directory" />
-  <meta property="og:description" content="Head-to-head standings matrix for CSBC SJV Summer 2026 teams." />
-  <meta name="description" content="Head-to-head standings matrix for CSBC SJV Summer 2026 teams." />
+  <title>Standings — CSBC SJV Winter 2026</title>
+  <meta property="og:title" content="Standings — CSBC SJV Winter 2026" />
+  <meta property="og:description" content="Head-to-head standings matrix for CSBC SJV Winter 2026 teams." />
+  <meta name="description" content="Head-to-head standings matrix for CSBC SJV Winter 2026 teams." />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="manifest" href="manifest.json" />
@@ -60,6 +60,18 @@
   <main>
     <div class="stand-page">
 
+      <!-- Shown instead of everything below until every team has played at
+           least one game (see init in standings.js). -->
+      <div id="stand-pending" class="season-pending hidden">
+        <div class="season-pending-icon">📊</div>
+        <h2>Standings Coming Soon</h2>
+        <p>The podium rankings and head-to-head matrix will appear here once
+           every team has played at least one game.</p>
+        <p id="stand-pending-progress"></p>
+        <p>In the meantime, see the <a href="schedules.html">Game Schedule</a>.</p>
+      </div>
+
+      <div id="stand-content" class="hidden">
       <!-- Mirrors Schedules' "Click here for Rankings" link — a one-tap
            path to Gameboard's Board view (the "podium rankings"). -->
       <div class="sched-rankings-link-row">
@@ -75,11 +87,12 @@
 
       <p id="stand-snapshot" class="stand-snapshot"></p>
 
-      <div id="stand-empty-state" class="loading">Loading standings…</div>
-
       <div id="stand-matrix-wrap" class="stand-matrix-wrap hidden">
         <table id="stand-matrix" class="stand-matrix"></table>
       </div>
+      </div>
+
+      <div id="stand-empty-state" class="loading">Loading standings…</div>
 
       <div id="stand-tooltip" class="stand-tooltip hidden" role="tooltip"></div>
 
