@@ -92,13 +92,11 @@ async function attemptLogin() {
   closeLoginModal();
   updateBadge();
 
-  // Straight to Draft Results (Levar 2026-12-10: the Winter draft is done).
-  // Previously: Coach Rankings filtered to the coach's own team — the
-  // end-of-season ranking pass (2026-11-14) is the coach's job right now, so
-  // future seasons' coaches have a reference. Was rotations.html?team= during
-  // the regular season, draft-board.html during the draft, and player.html
-  // (unfiltered) before that. A coach with no team this season (the
-  // commissioner) lands on the full, unfiltered list.
+  // Straight to the coach's own team's Rotations for the regular season
+  // (Levar 2026-12-24, same as Fall). Someone with no team this season
+  // (Director Mike M.) lands on Draft Results. Used at other times of year:
+  // draft-results.html right after the draft, draft-board.html during it,
+  // player.html?team= for the end-of-season ranking pass.
   // Exception: the primer page. A coach logging in there is doing so to be
   // counted as having read it (primer.js records the view on coachChanged),
   // so they stay put.
@@ -106,7 +104,10 @@ async function attemptLogin() {
   // Draft Board is coaches-only (2026-12-12): a guest logging in from its
   // "Coaches only" notice wants the board, so reload it in place.
   if (window.location.pathname.endsWith('/draft-board.html')) { window.location.reload(); return; }
-  window.location.href = 'draft-results.html';
+  const team = coachTeam(candidate.name);
+  window.location.href = team
+    ? `rotations.html?team=${encodeURIComponent(team)}`
+    : 'draft-results.html';
 }
 
 // Coach's own team, by the same "Coach X" -> "Team X" suffix match
