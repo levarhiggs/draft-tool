@@ -11,6 +11,7 @@
   --clr-text:      #e8eaf0;
   --clr-muted:     #8890a8;
   --clr-danger:    #e05c5c;
+  --clr-split:   #e0a75c; /* split (half) quarters */
   --clr-success:   #4ecf87;
   --clr-warning:   #e0a75c;
   --radius:        10px;
@@ -1532,6 +1533,41 @@ main {
   border-color: var(--clr-accent);
 }
 
+/* Split quarter: left box = 1st half, right box = 2nd half */
+.rot-cell-split {
+  border-color: var(--clr-split);
+  background: var(--clr-surface);
+  overflow: hidden;
+}
+.rot-half {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.rot-half + .rot-half { border-left: 1px dashed var(--clr-split); }
+.rot-half-on { background: rgba(224, 167, 92, 0.18); }
+.rot-half .rot-cell-avatar-img,
+.rot-half .rot-cell-avatar-initials { width: 27px; height: 27px; font-size: 0.62rem; }
+/* Holding a cell opens the split menu, so keep the phone's own long-press
+   (select text, save image) out of the way. */
+.rot-cell-quarter {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.rot-cell-quarter img { pointer-events: none; }
+.rot-quarter-split { font-size: 0.68rem; font-weight: 700; color: var(--clr-split); }
+.rot-split-menu { padding: 6px; }
+.rot-split-title { padding: 4px 10px 6px; font-size: 0.78rem; color: var(--clr-muted); }
+.rot-split-menu .rot-export-option { display: flex; align-items: center; gap: 10px; min-height: 42px; }
+.rot-split-menu .rot-export-option.active { background: var(--clr-card); font-weight: 700; }
+.rot-export-subs { display: none; margin: 12px auto 0; width: fit-content; font-size: 0.85rem; line-height: 1.5; }
+.rot-export-scoped .rot-export-subs:not(:empty) { display: block; }
+
 .rot-cell-disabled {
   background: repeating-linear-gradient(
     45deg,
@@ -2039,6 +2075,8 @@ main {
   display: inline-block;
 }
 .rot-mini-on { background: var(--clr-accent); }
+.rot-mini-h1 { background: linear-gradient(90deg, var(--clr-split) 50%, var(--clr-border) 50%); }
+.rot-mini-h2 { background: linear-gradient(90deg, var(--clr-border) 50%, var(--clr-split) 50%); }
 .rot-mini-absent { background: #000; }
 
 .rot-mini-total {
@@ -2658,6 +2696,13 @@ main {
     background: #eef3ff !important;
     border-color: #4f8ef7 !important;
   }
+  .rot-cell-split { border: 2px solid #111 !important; }
+  .rot-half + .rot-half { border-left: 1.5px dashed #111; }
+  .rot-half-on { background: #e4e4e4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rot-half .rot-cell-avatar-initials { background: none !important; color: #111 !important; font-size: 0.72rem; }
+  .rot-quarter-split { color: #111 !important; }
+  .rot-export-subs { color: #111 !important; }
+  .rot-export-subs:not(:empty) { display: block; }
   .rot-quarter-error {
     color: #b00020 !important;
   }
@@ -2984,6 +3029,53 @@ main {
    mirrored — thumbnail left, name right, nearest the right edge). Squircle
    shape (vs. the quarter tabs' pill shape) so it visually reads as a
    different kind of control, not a 5th quarter tab. */
+/* Split quarters (see renderHalfRow in gameboard.js) */
+.gb-half-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.gb-half-switch { display: flex; }
+.gb-half-switch button,
+.gb-split-btn {
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  color: var(--clr-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0 14px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.gb-half-switch button:first-child { border-radius: 10px 0 0 10px; }
+.gb-half-switch button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.gb-half-switch button.active { background: var(--clr-split); border-color: var(--clr-split); color: #1a1206; }
+.gb-split-btn { border-radius: 10px; }
+.gb-split-btn:hover { border-color: var(--clr-accent); color: var(--clr-accent); }
+.gb-half-subs { flex-basis: 100%; color: var(--clr-split); font-size: 0.85rem; font-weight: 600; }
+.gb-half-note { display: block; color: var(--clr-split); font-size: 0.72rem; font-weight: 600; white-space: normal; line-height: 1.2; }
+.gb-quarter-split { position: relative; }
+.gb-quarter-split::after {
+  content: '½';
+  position: absolute;
+  top: -7px;
+  right: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--clr-split);
+  color: #1a1206;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 17px;
+}
+.bd-subs-note { font-size: 0.72rem; font-weight: 600; line-height: 1.25; margin-top: 4px; color: var(--clr-split); }
+#bd-print-sheet .bd-subs-note { color: #000; margin: 0; font-size: 8.5pt; }
+.bdp-half { position: absolute; bottom: -0.06in; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 0 3px; border-radius: 6px; background: #000; color: #fff; font-size: 6pt; line-height: 1.4; }
+
 .gb-jersey-toggle-btn {
   grid-column: 2;
   justify-self: end;

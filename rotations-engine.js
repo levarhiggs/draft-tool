@@ -2,11 +2,51 @@
 // No DOM, no I/O — safe to unit test in isolation.
 //
 // Data shapes used throughout:
-//   pattern: Map<playerId, [bool, bool, bool, bool]>  — on/off per quarter (index 0..3 = Q1..Q4)
+//   pattern: Map<playerId, [cell, cell, cell, cell]>  — one cell per quarter (index 0..3 = Q1..Q4)
+//            cell: true = whole quarter, false = out,
+//                  'H1' / 'H2' = only the 1st / 2nd half of that quarter (a split quarter).
+//            Lineups saved before split quarters existed are all true/false and read unchanged.
+//            A half cell is truthy, so never test a cell with a bare `if (cell)` to mean
+//            "plays the whole quarter" or "on court now" — use the helpers below.
 //   absent:  Set<playerId>
 //   order:   array of playerId in tile order (index 0 = top of tile order)
 
 export const HALVES = [[0, 1], [2, 3]]; // [Q1,Q2], [Q3,Q4]
+
+// ── Quarter cells ─────────────────────────────────────────────────────────────
+
+export function isHalfCell(cell) { return cell === 'H1' || cell === 'H2'; }
+export function isFullCell(cell) { return !!cell && !isHalfCell(cell); }
+
+/** Is the player on court during half `h` (0 = 1st, 1 = 2nd) of the quarter? */
+export function playsInHalf(cell, h) {
+  return isHalfCell(cell) ? cell === (h ? 'H2' : 'H1') : !!cell;
+}
+
+/** The cell after putting the player in or out for one half of the quarter only. */
+export function setHalf(cell, h, on) {
+  const halves = [playsInHalf(cell, 0), playsInHalf(cell, 1)];
+  halves[h] = on;
+  if (halves[0] && halves[1]) return true;
+  return halves[0] ? 'H1' : halves[1] ? 'H2' : false;
+}
+
+/** "3", "2½", "½" — quarters played, for display. */
+export function formatQuarters(total) {
+  const whole = Math.floor(total);
+  return total > whole ? `${whole || ''}½` : String(whole);
+}
+
+/** Does any present player play only half of quarter q? */
+export function isSplitQuarter(pattern, absent, order, q) {
+  return order.some(id => !absent.has(id) && isHalfCell((pattern.get(id) || [])[q]));
+}
+
+/** Who swaps halfway through quarter q: { in: [ids], out: [ids] }. */
+export function halfwaySubs(pattern, absent, order, q) {
+  const pick = v => order.filter(id => !absent.has(id) && (pattern.get(id) || [])[q] === v);
+  return { in: pick('H2'), out: pick('H1') };
+}
 
 /**
  * Count of present (non-absent) players.
@@ -16,14 +56,17 @@ export function countPresent(order, absent) {
 }
 
 /**
- * Per-quarter on-court counts: array of 4 integers.
+ * On-court counts per quarter, one number for each half of it:
+ * [[1st, 2nd], ...] for Q1..Q4. Both numbers match unless the quarter is split.
  */
 export function computeQuarterCounts(pattern, absent, order) {
-  const counts = [0, 0, 0, 0];
+  const counts = [[0, 0], [0, 0], [0, 0], [0, 0]];
   for (const id of order) {
     if (absent.has(id)) continue;
     const p = pattern.get(id) || [false, false, false, false];
-    for (let q = 0; q < 4; q++) if (p[q]) counts[q]++;
+    for (let q = 0; q < 4; q++) {
+      for (let h = 0; h < 2; h++) if (playsInHalf(p[q], h)) counts[q][h]++;
+    }
   }
   return counts;
 }
@@ -37,13 +80,19 @@ export function expectedOnCourt(N) {
 }
 
 /**
- * Status for a single quarter header: { count, expected, ok }.
+ * Status for a single quarter header: { counts: [1st half, 2nd half], expected, split, ok }.
+ * A quarter is ok when exactly `expected` players are on court in EACH half of it.
  */
 export function computeQuarterStatus(pattern, absent, order, q) {
   const N = countPresent(order, absent);
   const expected = expectedOnCourt(N);
-  const counts = computeQuarterCounts(pattern, absent, order);
-  return { count: counts[q], expected, ok: N === 0 ? true : counts[q] === expected };
+  const counts = computeQuarterCounts(pattern, absent, order)[q];
+  return {
+    counts,
+    expected,
+    split: isSplitQuarter(pattern, absent, order, q),
+    ok: N === 0 ? true : counts.every(c => c === expected),
+  };
 }
 
 /**
@@ -59,9 +108,16 @@ export function computePlayerStatus(pattern, absent, playerId, N) {
   }
 
   const p = pattern.get(playerId) || [false, false, false, false];
-  const half1Count = (p[0] ? 1 : 0) + (p[1] ? 1 : 0);
-  const half2Count = (p[2] ? 1 : 0) + (p[3] ? 1 : 0);
+  // Only whole quarters count toward "a quarter each half" — a split quarter is
+  // extra time on top (Levar, 2026-12-27).
+  const half1Count = [p[0], p[1]].filter(isFullCell).length;
+  const half2Count = [p[2], p[3]].filter(isFullCell).length;
 
+  if (p.some(isHalfCell) && (half1Count === 0 || half2Count === 0)) {
+    const where = half1Count === 0 && half2Count === 0 ? 'either half'
+      : half1Count === 0 ? 'the first half (Q1-Q2)' : 'the second half (Q3-Q4)';
+    return { state: 'error', reason: `No full quarter in ${where} — a split quarter doesn't count toward the 1 full quarter each half.` };
+  }
   if (half1Count === 0 && half2Count === 0) {
     return { state: 'error', reason: 'Sits out the entire game — must play at least 1 quarter each half.' };
   }
@@ -73,12 +129,19 @@ export function computePlayerStatus(pattern, absent, playerId, N) {
   }
 
   // Rule 3: N >= 7 -> must sit at least 1 quarter (cannot play all 4)
-  const totalQuarters = p.filter(Boolean).length;
-  if (N >= 7 && totalQuarters === 4) {
+  // Sitting half of a split quarter doesn't count as sitting (Levar, 2026-12-27).
+  if (N >= 7 && p.every(Boolean)) {
+    if (p.some(isHalfCell)) {
+      return { state: 'error', reason: 'Plays in all 4 quarters — with 7+ players present, everyone must sit at least 1 whole quarter.' };
+    }
     return { state: 'error', reason: 'Plays all 4 quarters — with 7+ players present, everyone must sit at least 1 quarter.' };
   }
 
-  return { state: 'valid', reason: 'Plays ≥1 quarter each half.' };
+  const halves = p.map((c, q) => (isHalfCell(c) ? `the ${c === 'H1' ? '1st' : '2nd'} half of Q${q + 1}` : null)).filter(Boolean);
+  return {
+    state: 'valid',
+    reason: `Plays ≥1 quarter each half${halves.length ? `, plus ${halves.join(' and ')}` : ''}.`,
+  };
 }
 
 /**
@@ -98,28 +161,30 @@ export function computeGameStatus(pattern, absent, order) {
   const expected = expectedOnCourt(N);
   const counts = computeQuarterCounts(pattern, absent, order);
   for (let q = 0; q < 4; q++) {
-    if (N > 0 && counts[q] !== expected) quarterErrors++;
+    if (N > 0 && counts[q].some(c => c !== expected)) quarterErrors++;
   }
 
   return {
     valid: playerErrors === 0 && quarterErrors === 0,
     playerErrors,
     quarterErrors,
+    splitQuarters: [0, 1, 2, 3].filter(q => isSplitQuarter(pattern, absent, order, q)).length,
     N,
   };
 }
 
 /**
- * Total quarters played by a player, from their pattern.
+ * Total quarters played by a player, from their pattern. A split quarter counts ½.
  */
 export function totalQuartersPlayed(pattern, playerId) {
   const p = pattern.get(playerId) || [false, false, false, false];
-  return p.filter(Boolean).length;
+  return p.reduce((sum, c) => sum + (isHalfCell(c) ? 0.5 : c ? 1 : 0), 0);
 }
 
 // ── Suggestion algorithm ──────────────────────────────────────────────────────
 //
 // Goal: produce up to 10 distinct legal rotations (quarter-by-quarter grids),
+// (whole quarters only — splits are added by hand on the grid afterward),
 // ordered strongest-to-weakest by how many top-tile-order players get the
 // maximum allowed quarters, exhausting every quarter-by-quarter arrangement
 // of a given "split" before moving to the next-weaker split.
@@ -402,7 +467,7 @@ function isGridLegal(order, pattern, N, expected, maxPerPlayer) {
     if (status.state === 'error') return false;
   }
   const counts = computeQuarterCounts(pattern, absentEmpty, order);
-  for (let q = 0; q < 4; q++) if (counts[q] !== expected) return false;
+  for (let q = 0; q < 4; q++) if (counts[q].some(c => c !== expected)) return false;
   return true;
 }
 

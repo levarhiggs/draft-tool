@@ -7,6 +7,7 @@ import { fetchSchedule, parseGameDate, COL as SCHED_COL } from './schedule-data.
 import { getCompositeRank, getGameConfig, saveGameConfig, getAllScheduleGames, saveJerseyNumber, clearJerseyNumber, saveLiveStatLog, getLiveStatLog, saveGameLogNotes, getGameLogNotes, saveGameboardGhosts, getGameboardGhosts } from './firebase.js';
 import {
   computePlayerStatus, computeQuarterStatus, computeGameStatus, countPresent,
+  isHalfCell, playsInHalf, setHalf, isSplitQuarter, halfwaySubs, formatQuarters, totalQuartersPlayed,
 } from './rotations-engine.js';
 
 function setView(view) {
@@ -347,7 +348,8 @@ function wirePopoverDismiss() {
 //   {
 //     team, players: { [id]: playerRecord }, order: [id,...] (composite rank,
 //     never reordered here — Rotations owns rank order), pattern: Map<id,
-//     [bool,bool,bool,bool]>, absent: Set<id>
+//     [cell,cell,cell,cell]>, absent: Set<id>
+//     cell: true | false | 'H1' | 'H2' — see rotations-engine.js
 //   }
 // Quarter cell toggling and absence marking both work identically on either
 // side — the "own team" vs "opponent" distinction only matters for which
@@ -356,6 +358,8 @@ function wirePopoverDismiss() {
 let allPlayers = [];
 let allGames = [];
 let activeQuarter = 0;         // 0-3, single-select
+let activeHalf = 0;            // 0-1, which half of a SPLIT quarter is on screen (see isSplitView)
+let splitOpened = false;       // coach tapped "Split Qn" — keeps the switch up before anyone is actually split
 let gameTeam = '';             // currently selected team in Game view
 let teamGames = [];            // this team's games, in date order (sequence = index+1)
 let activeGameIdx = -1;        // index into teamGames
@@ -775,6 +779,7 @@ async function loadActiveGame() {
   // configs not carrying over correctly between the two teams' Game views.
   const sheetGameNum = game[SCHED_COL.GAME];
   activeSheetGameNum = sheetGameNum;
+  resetHalfView();
 
   ownSide = await buildRosterSide(gameTeam);
   oppSide = oppTeam ? await buildRosterSide(oppTeam) : null;
@@ -880,6 +885,7 @@ async function applySavedGameConfig(side, coachName, team, sheetGameNum) {
 function renderGameView() {
   renderMatchupRow();
   renderQuarterTabs();
+  renderHalfRow();
   // Must run BEFORE renderInOutColumns(): it's what decides whether
   // liveStatMode should auto-turn-off for the newly active quarter (if its
   // lineup isn't 5-5), and the tile grid below reads liveStatMode while
@@ -891,12 +897,83 @@ function renderGameView() {
   updateSaveButtonVisibility();
 }
 
+// ── Split quarters ───────────────────────────────────────────────────────────
+// When either team has a player on for only half of the active quarter, the
+// page shows one half at a time and a "1st half / 2nd half" switch appears.
+// The switch is shared by both teams (there's one game clock). While it's up,
+// tapping a tile or using the 5-digit quick-set changes that half only.
+
+function resetHalfView() {
+  activeHalf = 0;
+  splitOpened = false;
+}
+
+function activeQuarterHasHalves() {
+  return [ownSide, oppSide].some(s => s && isSplitQuarter(s.pattern, s.absent, s.order, activeQuarter));
+}
+
+function isSplitView() {
+  return splitOpened || activeQuarterHasHalves();
+}
+
+// On court right now, for the quarter (and half, if split) on screen.
+function isOnNow(side, id) {
+  const cell = (side.pattern.get(id) || [])[activeQuarter];
+  return !side.absent.has(id) && playsInHalf(cell, isSplitView() ? activeHalf : 0);
+}
+
+// Puts a player in or out for what's on screen: the whole quarter normally,
+// just the active half when split. `split` is passed in so a loop over the
+// roster can't change its own answer halfway through.
+function setOnNow(side, id, on, split = isSplitView()) {
+  const pat = side.pattern.get(id) || [false, false, false, false];
+  pat[activeQuarter] = split ? setHalf(pat[activeQuarter], activeHalf, on) : on;
+  side.pattern.set(id, pat);
+  if (split) splitOpened = true; // don't drop the switch if this edit evens the halves out
+}
+
+function halfwaySubsText(side) {
+  if (!side) return '';
+  const subs = halfwaySubs(side.pattern, side.absent, side.order, activeQuarter);
+  const names = ids => ids.map(id => (side.players[id]?.[COL.NAME] || '?').split(/\s+/)[0]).join(', ');
+  return [subs.in.length && `${names(subs.in)} in`, subs.out.length && `${names(subs.out)} out`].filter(Boolean).join(', ');
+}
+
+function renderHalfRow() {
+  const row = document.getElementById('gb-half-row');
+  const q = `Q${activeQuarter + 1}`;
+  if (!isSplitView()) {
+    // Lineup edits are locked while Live Stat is on, so there's nothing to split then.
+    row.innerHTML = liveStatMode ? '' : `<button class="gb-split-btn" data-act="split" type="button">Split ${q}</button>`;
+  } else {
+    const subs = [ownSide, oppSide]
+      .map(s => ({ team: s && teamShortNameFor(s.team), text: halfwaySubsText(s) }))
+      .filter(s => s.text);
+    const note = subs.length
+      ? `Halfway through ${q} — ${subs.map(s => `${s.team}: ${s.text}`).join('. ')}`
+      : `Tap players to set each half of ${q}.`;
+    row.innerHTML = `
+      <div class="gb-half-switch" role="group" aria-label="Half of ${q}">
+        ${[0, 1].map(h => `<button class="${h === activeHalf ? 'active' : ''}" data-half="${h}" aria-pressed="${h === activeHalf}" type="button">${h ? '2nd' : '1st'} half of ${q}</button>`).join('')}
+      </div>
+      ${activeQuarterHasHalves() || liveStatMode ? '' : '<button class="gb-split-btn" data-act="unsplit" type="button">Undo split</button>'}
+      <div class="gb-half-subs">${escHtml(note)}</div>`;
+  }
+
+  row.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.half) activeHalf = parseInt(btn.dataset.half, 10);
+    else { resetHalfView(); splitOpened = btn.dataset.act === 'split'; }
+    liveStatActivePlayer = null;
+    renderGameView();
+  }));
+}
+
 // # of non-absent players IN for the CURRENTLY ACTIVE quarter on one side —
 // same IN/OUT split logic renderSideContainers already uses, factored out
 // so the Live Stat toggle can check it without re-rendering tiles.
 function countInForActiveQuarter(side) {
   if (!side) return 0;
-  return side.order.filter(id => !side.absent.has(id) && (side.pattern.get(id) || [])[activeQuarter]).length;
+  return side.order.filter(id => isOnNow(side, id)).length;
 }
 
 // LIVE STAT toggle bar (see gameboard.html, between the IN and OUT rows) —
@@ -956,8 +1033,8 @@ function miniGridHtml(side) {
       const cells = pat.map(() => '<span class="rot-mini-cell rot-mini-absent"></span>').join('');
       return `<div class="rot-mini-row rot-mini-row-absent"><span class="rot-mini-name">${escHtml(initials)}</span>${cells}<span class="rot-mini-total">—</span></div>`;
     }
-    const cells = pat.map(on => `<span class="rot-mini-cell${on ? ' rot-mini-on' : ''}"></span>`).join('');
-    const total = pat.filter(Boolean).length;
+    const cells = pat.map(c => `<span class="rot-mini-cell${isHalfCell(c) ? ` rot-mini-${c.toLowerCase()}` : c ? ' rot-mini-on' : ''}"></span>`).join('');
+    const total = formatQuarters(totalQuartersPlayed(side.pattern, id));
     return `<div class="rot-mini-row"><span class="rot-mini-name">${escHtml(initials)}</span>${cells}<span class="rot-mini-total">${total}q</span></div>`;
   }).join('');
   return `<div class="rot-mini-grid gb-minigrid-slim">${rows}</div>`;
@@ -1023,13 +1100,15 @@ function wireMiniGridDeepLinks(row) {
 
 function renderQuarterTabs() {
   const tabs = document.getElementById('gb-quarter-tabs');
+  const split = q => [ownSide, oppSide].some(s => s && isSplitQuarter(s.pattern, s.absent, s.order, q));
   tabs.innerHTML = [0, 1, 2, 3].map(q => `
-    <button class="avatar-toggle-btn${q === activeQuarter ? ' active' : ''}" data-quarter="${q}" type="button">Q${q + 1}</button>
+    <button class="avatar-toggle-btn${q === activeQuarter ? ' active' : ''}${split(q) ? ' gb-quarter-split' : ''}" data-quarter="${q}" type="button">Q${q + 1}</button>
   `).join('');
 
   tabs.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('click', () => {
       activeQuarter = parseInt(btn.dataset.quarter, 10);
+      resetHalfView();
       // The log stays intact across quarter switches now (see
       // liveStatLog/logLiveStatEntry) — each entry is tagged with the
       // quarter it was logged under, so switching quarters just changes
@@ -1300,11 +1379,7 @@ function renderLiveStatPanelBody(panel, side, player, id) {
     // Teammates only — an assist can't be credited to an opponent, and a
     // player can't assist themselves (id == null, the anonymous-team case,
     // has no "self" to exclude, so every IN player on the team is eligible).
-    const teammateIds = side.order.filter(pid =>
-      !side.absent.has(pid) &&
-      (side.pattern.get(pid) || [])[activeQuarter] &&
-      pid !== id
-    );
+    const teammateIds = side.order.filter(pid => isOnNow(side, pid) && pid !== id);
     const namesHtml = teammateIds.map(pid => {
       const p = side.players[pid];
       const jerseyNum = jerseyNumberFor(p);
@@ -1618,7 +1693,11 @@ function playerTileHtml(side, id, mirrored, isIn) {
       ? `<img src="${photo}" alt="${escHtml(fullName)}" class="gb-inout-avatar-img" />`
       : `<div class="gb-inout-avatar-img gb-inout-avatar-placeholder">🏀</div>`;
   }
-  const nameHtml = `<span class="gb-inout-name">${escHtml(firstName)}</span>`;
+  const cell = (side.pattern.get(id) || [])[activeQuarter];
+  const halfNote = isAbsent || !isHalfCell(cell) ? ''
+    : isIn ? (activeHalf ? 'Came in mid-quarter' : 'Out mid-quarter')
+    : (activeHalf ? 'Played 1st half' : 'In mid-quarter');
+  const nameHtml = `<span class="gb-inout-name">${escHtml(firstName)}${halfNote ? `<small class="gb-half-note">${halfNote}</small>` : ''}</span>`;
   const avatarStyle = (isIn && liveStatMode) ? ` style="border:2px solid ${TEAM_COLORS[side.team]?.hex || 'transparent'}"` : '';
   const avatarWrapHtml = `<div class="gb-inout-avatar"${avatarStyle}>${avatarHtml}</div>`;
   return `
@@ -1748,9 +1827,7 @@ function renderSideContainers(side, inId, outId, mirrored) {
   const inIds = [];
   const outIds = [];
   side.order.forEach(id => {
-    const isAbsent = side.absent.has(id);
-    const pat = side.pattern.get(id) || [false, false, false, false];
-    if (!isAbsent && pat[activeQuarter]) inIds.push(id);
+    if (isOnNow(side, id)) inIds.push(id);
     else outIds.push(id);
   });
 
@@ -1996,7 +2073,7 @@ function showLineupManager(anchorEl, side) {
   // spec — a stable, predictable read-out rather than mirroring whatever
   // order the mini-grid happens to list them in.
   const currentInDigits = side.order
-    .filter(id => !side.absent.has(id) && (side.pattern.get(id) || [])[activeQuarter])
+    .filter(id => isOnNow(side, id))
     .map(id => jerseyNumberFor(side.players[id]))
     .filter(n => n != null)
     .sort((a, b) => a - b)
@@ -2023,7 +2100,7 @@ function showLineupManager(anchorEl, side) {
     // quarter this Lineup Manager instance is currently editing, since the
     // 5-digit Go button below only ever acts on the active quarter.
     const colorName = TEAM_COLORS[side.team]?.name || side.team;
-    const headerLabel = `Team ${colorName} (Q${activeQuarter + 1})`;
+    const headerLabel = `Team ${colorName} (Q${activeQuarter + 1}${isSplitView() ? `, ${activeHalf ? '2nd' : '1st'} half` : ''})`;
 
     popover.innerHTML = `
       <div class="sched-popover-title">${escHtml(headerLabel)}</div>
@@ -2114,11 +2191,9 @@ function showLineupManager(anchorEl, side) {
         }
         matchedIds.add(id);
       });
+      const split = isSplitView();
       side.order.forEach(id => {
-        if (side.absent.has(id)) return;
-        const pat = side.pattern.get(id) || [false, false, false, false];
-        pat[activeQuarter] = matchedIds.has(id);
-        side.pattern.set(id, pat);
+        if (!side.absent.has(id)) setOnNow(side, id, matchedIds.has(id), split);
       });
       autoSaveIfLoggedOut(side);
       popover.classList.add('hidden');
@@ -2193,9 +2268,7 @@ function wireSideTileInteractions(container, side, isIn) {
 
     const toggleQuarter = () => {
       if (side.absent.has(id)) return; // absent players can't be toggled in
-      const pat = side.pattern.get(id) || [false, false, false, false];
-      pat[activeQuarter] = !pat[activeQuarter];
-      side.pattern.set(id, pat);
+      setOnNow(side, id, !isOnNow(side, id));
       autoSaveIfLoggedOut(side);
       renderGameView();
     };

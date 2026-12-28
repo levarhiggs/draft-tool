@@ -12,6 +12,7 @@
 //
 // Designed as a standalone Artifact first, then ported here — see
 // _local/PROJECT_STATUS.md's build log entry for the decision history.
+import { isHalfCell, playsInHalf, halfwaySubs } from './rotations-engine.js';
 import { photoUrl, COL } from './players-data.js';
 import { getCurrentCoach } from './coach-login.js';
 import { TEAM_ADMINS, resolvedJerseyNumber } from './coaches-config.js';
@@ -92,7 +93,10 @@ export function openBuildDefense(source) {
   const presentIds = source.order.filter(id => !source.absent.has(id));
   // Same "on court" rule the rotation grid uses: marked on for that quarter
   // and not absent, in the grid's tile order.
-  const lineups = [0, 1, 2, 3].map(q => presentIds.filter(id => (source.pattern.get(id) || [])[q]));
+  // A split quarter shows the five who start it (its 1st half); who comes in is
+  // noted under the lineup. Separate courts per half aren't built yet.
+  const lineups = [0, 1, 2, 3].map(q => presentIds.filter(id => playsInHalf((source.pattern.get(id) || [])[q], 0)));
+  const subs = [0, 1, 2, 3].map(q => halfwaySubs(source.pattern, source.absent, source.order, q));
   ctx = {
     team: source.team,
     teamLabel: source.teamLabel,
@@ -101,6 +105,7 @@ export function openBuildDefense(source) {
     pattern: Object.fromEntries([...source.pattern.entries()].map(([id, p]) => [id, [...p]])),
     presentIds,
     lineups,
+    subs,
     loadGames: source.loadGames,
   };
 
@@ -308,6 +313,15 @@ function render() {
   document.getElementById('bd-quarters').innerHTML = [0, 1, 2, 3].map(quarterHTML).join('');
 }
 
+// "2nd half: Sid in, Christian out" under a split quarter's lineup.
+function subsNote(q) {
+  const s = ctx.subs[q];
+  if (!s.in.length && !s.out.length) return '';
+  const names = ids => ids.map(id => escHtml(displayName(id))).join(', ');
+  const parts = [s.in.length && `${names(s.in)} in`, s.out.length && `${names(s.out)} out`].filter(Boolean);
+  return `<div class="bd-subs-note">2nd half: ${parts.join(', ')}</div>`;
+}
+
 function quarterHTML(q) {
   const lineup = ctx.lineups[q];
   const layout = DEFENSE_LAYOUTS[quarters[q].scheme];
@@ -353,7 +367,7 @@ function quarterHTML(q) {
       </div>
     </div>
     <div class="bd-qbody">
-      <div class="bd-lineup" data-q="${q}" data-lineup="1"><div class="bd-lineup-label">Lineup</div>${tiles}</div>
+      <div class="bd-lineup" data-q="${q}" data-lineup="1"><div class="bd-lineup-label">Lineup</div>${tiles}${subsNote(q)}</div>
       <div class="bd-court">${courtSVG()}${spots}</div>
     </div>
   </section>`;
@@ -711,7 +725,7 @@ function printSheetHTML() {
     const pat = ctx.pattern[id] || [false, false, false, false];
     const cells = [0, 1, 2, 3].map(q => {
       const on = !isAbsent && pat[q];
-      return `<div class="bdp-cell${isAbsent ? ' bdp-cell-absent' : ''}">${on ? `<span class="bdp-init">${escHtml(initials(id))}</span>` : ''}</div>`;
+      return `<div class="bdp-cell${isAbsent ? ' bdp-cell-absent' : ''}">${on ? `<span class="bdp-init">${escHtml(initials(id))}${isHalfCell(on) ? `<span class="bdp-half">${on === 'H1' ? '1st ½' : '2nd ½'}</span>` : ''}</span>` : ''}</div>`;
     }).join('');
     return `<div class="bdp-row${isAbsent ? ' bdp-row-absent' : ''}">
       <div class="bdp-name"><span class="bdp-dot"></span><span>${escHtml(displayName(id).toUpperCase())}</span>${isAbsent ? '<span class="bdp-absent-tag">ABSENT</span>' : ''}</div>
@@ -737,7 +751,7 @@ function printSheetHTML() {
       </div>`;
     }).join('');
     return `<section class="bdp-qcard">
-      <div class="bdp-qhead"><span class="bdp-qname">Q${q + 1}</span><span class="bdp-scheme">${escHtml(layout.name.toUpperCase())}</span></div>
+      <div class="bdp-qhead"><span class="bdp-qname">Q${q + 1}</span><span class="bdp-scheme">${escHtml(layout.name.toUpperCase())}</span>${subsNote(q)}</div>
       <div class="bdp-qbody">
         <div class="bdp-lineup"><div class="bdp-lu-title">LINEUP</div>${lineup}</div>
         <div class="bdp-court">${courtSVG(flip)}${spots}</div>

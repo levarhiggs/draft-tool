@@ -85,6 +85,8 @@
       <div id="rot-grid-wrap" class="rot-grid-wrap hidden">
         <div id="rot-export-header" class="rot-export-header hidden"></div>
         <div id="rot-grid" class="rot-grid"></div>
+        <!-- Split-quarter substitutions: only visible on the printout / downloaded image -->
+        <div id="rot-export-subs" class="rot-export-subs"></div>
 
         <div class="rot-actions">
           <button id="btn-generate" class="btn-primary">🎲 Generate Options</button>
@@ -101,6 +103,15 @@
       <div id="rot-export-menu" class="rot-popover hidden">
         <button id="btn-export-print" class="rot-export-option" type="button">🖨️ Print</button>
         <button id="btn-export-image" class="rot-export-option" type="button">🖼️ Download Image</button>
+      </div>
+
+      <!-- Split-quarter menu: opened by holding (or right-clicking) a quarter cell -->
+      <div id="rot-split-menu" class="rot-popover rot-split-menu hidden">
+        <div id="rot-split-title" class="rot-split-title"></div>
+        <button class="rot-export-option" data-cell="full" type="button"><span class="rot-mini-cell rot-mini-on"></span>Whole quarter</button>
+        <button class="rot-export-option" data-cell="H1" type="button"><span class="rot-mini-cell rot-mini-h1"></span>1st half only</button>
+        <button class="rot-export-option" data-cell="H2" type="button"><span class="rot-mini-cell rot-mini-h2"></span>2nd half only</button>
+        <button class="rot-export-option" data-cell="out" type="button"><span class="rot-mini-cell"></span>Out this quarter</button>
       </div>
 
       <!-- Saved config tile menu: Apply to Grid / Apply to Gameboard / Go to

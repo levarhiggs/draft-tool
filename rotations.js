@@ -11,6 +11,7 @@ import { fetchSchedule, COL as SCHED_COL } from './schedule-data.js';
 import {
   computePlayerStatus, computeQuarterStatus, computeGameStatus,
   countPresent, expectedOnCourt, generateSuggestions, totalQuartersPlayed,
+  isHalfCell, formatQuarters, halfwaySubs,
 } from './rotations-engine.js';
 import { openBuildDefense, canBuildDefense } from './defense.js';
 
@@ -20,7 +21,7 @@ import { openBuildDefense, canBuildDefense } from './defense.js';
 //   team: string,
 //   order: [playerId, ...]            // tile order, top = first
 //   players: { [id]: playerRecord }   // roster lookup for the selected team
-//   pattern: { [id]: [bool,bool,bool,bool] }
+//   pattern: { [id]: [cell,cell,cell,cell] }  // true | false | 'H1' | 'H2', see rotations-engine.js
 //   absent: [id, ...]
 // }
 
@@ -28,7 +29,7 @@ let allPlayers   = [];
 let currentTeam  = '';
 let order        = [];             // tile order of playerIds for current team
 let playersById  = {};             // id -> player record (current team only)
-let pattern      = new Map();      // id -> [bool,bool,bool,bool]
+let pattern      = new Map();      // id -> [cell,cell,cell,cell]
 let absent       = new Set();
 let avatarStyle  = 'photo';        // 'photo' | 'initials'
 let activeSavedConfigId = null;    // config id the saved-config popover menu is currently open for
@@ -54,6 +55,7 @@ async function init() {
   wireGenerate();
   wireExport();
   wireSavedConfigMenu();
+  wireSplitMenu();
   wireApplyGameboardModal();
   wireBuildDefense();
   wirePopoverDismiss();
@@ -222,7 +224,7 @@ function renderGrid() {
     <div class="rot-row rot-header-row">
       <div class="rot-cell-grip"></div>
       <div class="rot-cell-avatar rot-header-grid-label">GRID</div>
-      <div class="rot-cell-name rot-header-hint">Double-click photo: mark absent. Drag photo: adjust ranking.</div>
+      <div class="rot-cell-name rot-header-hint">Double-click photo: mark absent. Drag photo: adjust ranking. Hold a box: split the quarter.</div>
       <div class="rot-cell-dot"></div>
       <div class="rot-cell-initials-ref"></div>
       ${[0, 1, 2, 3].map(q => quarterHeaderHTML(q, pattern, absent, order)).join('')}
@@ -231,6 +233,7 @@ function renderGrid() {
   const rows = order.map((id, idx) => playerRowHTML(id, idx, N)).join('');
 
   grid.innerHTML = headerRow + rows;
+  document.getElementById('rot-export-subs').innerHTML = halfwaySubsHTML();
 
   renderStatusBanner(gameStatus, N, expected);
   wireGridInteractions();
@@ -239,9 +242,10 @@ function renderGrid() {
 function quarterHeaderHTML(q, pattern, absent, order) {
   const status = computeQuarterStatus(pattern, absent, order, q);
   const errClass = status.ok ? '' : ' rot-quarter-error';
-  const countLine = status.ok
-    ? ''
-    : `<div class="rot-quarter-count">${status.count} on court</div>`;
+  const [first, second] = status.counts;
+  const countLine = !status.ok
+    ? `<div class="rot-quarter-count">${first === second ? first : `${first} / ${second}`} on court</div>`
+    : status.split ? '<div class="rot-quarter-split">split</div>' : '';
   return `
     <button class="rot-cell-quarter-header${errClass}" data-quarter="${q}" type="button">
       Q${q + 1}${countLine}
@@ -318,6 +322,12 @@ function quarterCellHTML(id, q, on, isAbsent, player) {
       ? cellPhotoAvatar(player)
       : cellInitialsAvatar(player);
   }
+  // Split quarter: the cell is two boxes, left = 1st half, right = 2nd half,
+  // with the player in the one they play.
+  if (isHalfCell(on)) {
+    const box = h => `<span class="rot-half${on === h ? ' rot-half-on' : ''}">${on === h ? avatarHtml : ''}</span>`;
+    return `<div class="rot-cell-quarter rot-cell-split" data-id="${escHtml(id)}" data-quarter="${q}" title="${on === 'H1' ? '1st' : '2nd'} half of Q${q + 1} only">${box('H1')}${box('H2')}</div>`;
+  }
   return `<div class="rot-cell-quarter${on ? ' rot-cell-on' : ''}" data-id="${escHtml(id)}" data-quarter="${q}">${avatarHtml}</div>`;
 }
 
@@ -345,7 +355,8 @@ function renderStatusBanner(gameStatus, N, expected) {
   banner.classList.remove('hidden');
   if (gameStatus.valid) {
     banner.className = 'rot-status-banner rot-status-valid';
-    banner.textContent = `Valid rotation — ${N} player${N === 1 ? '' : 's'} present, ${expected} on court each quarter.`;
+    const splits = gameStatus.splitQuarters;
+    banner.textContent = `Valid rotation — ${N} player${N === 1 ? '' : 's'} present, ${expected} on court each quarter${splits ? ` (${splits} split quarter${splits === 1 ? '' : 's'})` : ''}.`;
   } else {
     banner.className = 'rot-status-banner rot-status-error';
     const parts = [];
@@ -360,9 +371,22 @@ function renderStatusBanner(gameStatus, N, expected) {
 function wireGridInteractions() {
   const grid = document.getElementById('rot-grid');
 
-  // Quarter cell tap = toggle on/off
+  // Quarter cell tap = toggle the whole quarter on/off.
+  // Press and hold (or right-click) = split menu.
   grid.querySelectorAll('.rot-cell-quarter:not(.rot-cell-disabled)').forEach(cell => {
-    cell.addEventListener('click', () => {
+    let holdTimer = null;
+    let held = false; // the click that ends a hold must not also toggle the cell
+    const cancelHold = () => clearTimeout(holdTimer);
+    const openMenu = () => { cancelHold(); held = true; showSplitMenu(cell); };
+    cell.addEventListener('pointerdown', e => {
+      cancelHold();
+      held = false;
+      if (e.button === 0) holdTimer = setTimeout(openMenu, 450);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => cell.addEventListener(t, cancelHold));
+    cell.addEventListener('contextmenu', e => { e.preventDefault(); openMenu(); });
+    cell.addEventListener('click', e => {
+      if (held) { held = false; e.stopPropagation(); return; }
       const id = cell.dataset.id;
       const q = parseInt(cell.dataset.quarter, 10);
       const p = pattern.get(id) || [false, false, false, false];
@@ -484,6 +508,7 @@ function wirePopoverDismiss() {
     hidePopover('rot-quarter-popover');
     hidePopover('rot-export-menu');
     hidePopover('rot-savedconfig-menu');
+    hidePopover('rot-split-menu');
   });
 }
 
@@ -504,6 +529,80 @@ function positionPopover(popoverEl, anchorEl) {
     const maxLeft = window.scrollX + document.documentElement.clientWidth - pw - 8;
     if (left > maxLeft) popoverEl.style.left = `${Math.max(8, maxLeft)}px`;
   });
+}
+
+// ── Split quarters ─────────────────────────────────────────────────────────────
+// Holding a quarter cell opens this menu: whole quarter, 1st half only, 2nd half
+// only, or out. Two players each taking half of a quarter is legal as long as
+// five are on court in each half (see rotations-engine.js).
+
+let splitMenuCell = null; // { id, q } the menu is open for
+let splitMenuArmed = false; // true once a new press starts on the menu, so ending the hold can't pick an option
+
+function showSplitMenu(cell) {
+  const id = cell.dataset.id;
+  const q = parseInt(cell.dataset.quarter, 10);
+  const current = (pattern.get(id) || [])[q];
+  const key = isHalfCell(current) ? current : current ? 'full' : 'out';
+  ['rot-popover', 'rot-quarter-popover', 'rot-export-menu', 'rot-savedconfig-menu'].forEach(hidePopover);
+
+  splitMenuCell = { id, q };
+  document.getElementById('rot-split-title').textContent = `${firstNameOf(id)} — Q${q + 1}`;
+  const menu = document.getElementById('rot-split-menu');
+  menu.querySelectorAll('[data-cell]').forEach(btn => btn.classList.toggle('active', btn.dataset.cell === key));
+  // Placed in one go, fully on screen (above the cell if there's no room below).
+  // Anything that makes the page scroll or resize here would move the grid under
+  // the finger that's still holding, and lifting it would tap the wrong cell.
+  menu.style.left = '0px';
+  menu.style.top = `${window.scrollY}px`;
+  menu.classList.remove('hidden');
+  const rect = cell.getBoundingClientRect();
+  const fitsBelow = rect.bottom + 6 + menu.offsetHeight <= window.innerHeight;
+  const top = fitsBelow ? rect.bottom + 6 : Math.max(0, rect.top - menu.offsetHeight - 6);
+  const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - menu.offsetWidth - 8));
+  menu.style.top = `${top + window.scrollY}px`;
+  menu.style.left = `${left + window.scrollX}px`;
+  splitMenuArmed = false;
+}
+
+function wireSplitMenu() {
+  const menu = document.getElementById('rot-split-menu');
+  menu.addEventListener('pointerdown', () => { splitMenuArmed = true; });
+  menu.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!splitMenuArmed && e.detail) return; // detail 0 = keyboard
+    const btn = e.target.closest('[data-cell]');
+    if (!btn || !splitMenuCell) return;
+    const { id, q } = splitMenuCell;
+    const p = pattern.get(id) || [false, false, false, false];
+    p[q] = { full: true, out: false }[btn.dataset.cell] ?? btn.dataset.cell;
+    pattern.set(id, p);
+    splitMenuCell = null;
+    hidePopover('rot-split-menu');
+    saveState();
+    renderGrid();
+  });
+}
+
+function firstNameOf(id) {
+  return (playersById[id]?.[COL.NAME] || id).split(/\s+/)[0];
+}
+
+// "Q1: Sid in, Christian out" for each split quarter. Only shown on the
+// printout and the downloaded image; empty when nothing is split.
+function halfwaySubsHTML() {
+  const names = ids => ids.map(id => escHtml(firstNameOf(id))).join(', ');
+  const lines = [0, 1, 2, 3].map(q => {
+    const subs = halfwaySubs(pattern, absent, order, q);
+    const parts = [subs.in.length && `${names(subs.in)} in`, subs.out.length && `${names(subs.out)} out`].filter(Boolean);
+    return parts.length ? `<div>Q${q + 1}: ${parts.join(', ')}</div>` : '';
+  }).join('');
+  return lines && `<strong>Mid-quarter substitutions</strong>${lines}`;
+}
+
+function miniCellHTML(cell) {
+  const cls = isHalfCell(cell) ? ` rot-mini-${cell.toLowerCase()}` : cell ? ' rot-mini-on' : '';
+  return `<span class="rot-mini-cell${cls}"></span>`;
 }
 
 function showPlayerPopover(anchorEl, id) {
@@ -531,10 +630,18 @@ function showQuarterPopover(anchorEl, q) {
   if (status.ok) {
     body = `Exactly ${status.expected} on court — this quarter is set.`;
   } else {
-    const diff = status.count - status.expected;
-    body = diff > 0
-      ? `${status.count} on court, needs ${status.expected} — remove ${diff} player${diff === 1 ? '' : 's'} from Q${q + 1}.`
-      : `${status.count} on court, needs ${status.expected} — add ${-diff} player${-diff === 1 ? '' : 's'} to Q${q + 1}.`;
+    const fix = (count, where) => {
+      const diff = count - status.expected;
+      return diff > 0
+        ? `${count} on court, needs ${status.expected} — remove ${diff} player${diff === 1 ? '' : 's'} from ${where}.`
+        : `${count} on court, needs ${status.expected} — add ${-diff} player${-diff === 1 ? '' : 's'} to ${where}.`;
+    };
+    // A split quarter is checked one half at a time; name only the half that's off.
+    body = !status.split
+      ? fix(status.counts[0], `Q${q + 1}`)
+      : status.counts
+          .map((count, h) => (count === status.expected ? '' : fix(count, `the ${h ? '2nd' : '1st'} half of Q${q + 1}`)))
+          .filter(Boolean).join(' ');
   }
 
   popover.innerHTML = `
@@ -1128,7 +1235,7 @@ function fingerprintConfig(team, fullOrder, presentOrder, patternMap) {
   const presentKey = [...presentOrder].sort().join(',');
   const orderKey = fullOrder.join(',');
   const patternKey = fullOrder
-    .map(id => `${id}:${(patternMap.get(id) || []).map(b => (b ? 1 : 0)).join('')}`)
+    .map(id => `${id}:${(patternMap.get(id) || []).map(c => (isHalfCell(c) ? c : c ? 1 : 0)).join('')}`)
     .join('|');
   return `${team}::${presentKey}::${orderKey}::${patternKey}`;
 }
@@ -1256,8 +1363,8 @@ function savedConfigCardHTML(cfg) {
       const cells = pat.map(() => '<span class="rot-mini-cell rot-mini-absent"></span>').join('');
       return `<div class="rot-mini-row rot-mini-row-absent"><span class="rot-mini-name">${escHtml(name)}</span>${cells}<span class="rot-mini-total">—</span></div>`;
     }
-    const cells = pat.map(on => `<span class="rot-mini-cell${on ? ' rot-mini-on' : ''}"></span>`).join('');
-    const total = pat.filter(Boolean).length;
+    const cells = pat.map(miniCellHTML).join('');
+    const total = formatQuarters(totalQuartersPlayed(patternMap, id));
     return `<div class="rot-mini-row"><span class="rot-mini-name">${escHtml(name)}</span>${cells}<span class="rot-mini-total">${total}q</span></div>`;
   }).join('');
 
