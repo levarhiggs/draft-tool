@@ -982,9 +982,9 @@ async function applyToGames(games) {
   }
 }
 
-// ── Build Defense (admin-only hidden feature — see defense.js) ────────────────
-// The button exists for everyone in the markup but stays hidden unless the
-// logged-in coach is in TEAM_ADMINS; openBuildDefense() re-checks too.
+// ── Build Defense (all logged-in coaches — see defense.js) ────────────────────
+// The button exists for everyone in the markup but stays hidden unless a
+// coach is logged in; openBuildDefense() re-checks too.
 
 function syncBuildDefenseButton() {
   document.getElementById('btn-build-defense').classList.toggle('hidden', !canBuildDefense());

@@ -798,7 +798,7 @@ export async function deleteRotationConfig(coachName, configId) {
   await deleteDoc(ref);
 }
 
-// ── Build Defense: per-game saved defenses (admin-only, added 2026-10-04) ────
+// ── Build Defense: per-game saved defenses (all coaches, added 2026-10-04) ────
 // Same rotationConfigs/{coachName}/configs collection, so no new Firestore
 // rule is needed (gotcha #3). These docs carry `defenseTeam` + `defenseTag`
 // and deliberately NO `team` / `gameTag` field: every existing reader above

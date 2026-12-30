@@ -1,7 +1,7 @@
-// defense.js — Build Defense (Rotations page). ADMIN-ONLY hidden feature as
-// of 2026-10-04: the commissioner is trialing it before revealing it to the
-// other coaches, so both the Rotations button and openBuildDefense() itself
-// check canBuildDefense() (TEAM_ADMINS).
+// defense.js — Build Defense (Rotations page). Open to all logged-in
+// coaches since 2026-12-30 (it was an admin trial from 2026-10-04). Still
+// hidden from guests: both the Rotations button and openBuildDefense() itself
+// check canBuildDefense().
 //
 // Takes the rotation grid currently on screen, splits it into the 5 on-court
 // players per quarter, and lets the coach drag each one onto a zone-defense
@@ -15,7 +15,7 @@
 import { isHalfCell, playsInHalf, halfwaySubs } from './rotations-engine.js';
 import { photoUrl, COL } from './players-data.js';
 import { getCurrentCoach } from './coach-login.js';
-import { TEAM_ADMINS, resolvedJerseyNumber } from './coaches-config.js';
+import { resolvedJerseyNumber } from './coaches-config.js';
 import { getDefenseConfigsForTeam, saveDefenseConfig } from './firebase.js';
 
 // ── Defense layouts ────────────────────────────────────────────────────────
@@ -63,8 +63,7 @@ const DEFAULT_SCHEME = '2-3';
 const INITIALS_COLORS = ['#4f8ef7', '#4ecf87', '#e0a75c', '#e05c5c', '#9b6fe0', '#5cc7e0', '#e05c9e', '#8890a8'];
 
 export function canBuildDefense() {
-  const coach = getCurrentCoach();
-  return !!coach && TEAM_ADMINS.includes(coach.name);
+  return !!getCurrentCoach();
 }
 
 // ── State ──────────────────────────────────────────────────────────────────
@@ -205,7 +204,7 @@ function buildDomOnce() {
       <div class="bd-wrap">
         <div class="bd-topbar">
           <div class="bd-title-block">
-            <div class="bd-eyebrow">Rotations › Build Defense <span class="bd-admin-pill">Admins only · hidden from coaches</span></div>
+            <div class="bd-eyebrow">Rotations › Build Defense</div>
             <h1 id="bd-title" class="bd-title">Build Defense</h1>
             <div id="bd-team" class="bd-sub"></div>
           </div>
@@ -633,7 +632,7 @@ function wireSaveModals() {
 
 async function openSaveModal() {
   const coach = getCurrentCoach();
-  if (!coach || !canBuildDefense()) { toast('Log in as an admin to save a defense.'); return; }
+  if (!coach || !canBuildDefense()) { toast('Log in as a coach to save a defense.'); return; }
 
   const list = document.getElementById('bd-save-list');
   const empty = document.getElementById('bd-save-empty');

@@ -6274,7 +6274,7 @@ body:not(.draft-final) .slot.filled { cursor: grab; }
   text-decoration: underline;
 }
 
-/* ── Build Defense (defense.js — admin-only Rotations feature) ──
+/* ── Build Defense (defense.js — Rotations feature for logged-in coaches) ──
    Full-screen view over the Rotations page: one card per quarter, lineup
    column on the left, half court with zone spots on the right. Two cards
    per row on desktop, stacked on phones. */
@@ -6297,7 +6297,6 @@ body.bd-open { overflow: hidden; }
 .bd-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; justify-content: space-between; }
 .bd-title-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .bd-eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--clr-muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.bd-admin-pill { background: rgba(224, 167, 92, .15); color: var(--clr-warning); border: 1px solid rgba(224, 167, 92, .4); border-radius: 999px; padding: 2px 8px; letter-spacing: .04em; }
 .bd-title { margin: 0; font-size: 24px; font-weight: 700; }
 .bd-sub { color: var(--clr-muted); font-size: 13px; }
 .bd-controls { display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; }
