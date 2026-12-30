@@ -209,6 +209,7 @@ function buildDomOnce() {
             <div id="bd-team" class="bd-sub"></div>
           </div>
           <div class="bd-controls">
+            <a href="defense-primer.html" class="rot-help-link">📘 How to use this page</a>
             <button type="button" class="bd-switch" id="bd-flip" role="switch" aria-checked="false" title="Rotate the court 180° to see the second-half view after teams switch baskets">
               <span class="bd-switch-track"><span class="bd-switch-knob"></span></span>Flip Grid
             </button>
@@ -225,7 +226,13 @@ function buildDomOnce() {
       <div class="bd-actionbar">
         <button class="btn-secondary" id="bd-back" type="button">← Back to Rotation</button>
         <button class="btn-secondary" id="bd-auto" type="button">🔢 Auto Insert</button>
-        <button class="btn-secondary" id="bd-print" type="button">🖨️ Print Game Sheet</button>
+        <div class="bd-export-wrap">
+          <button class="btn-secondary" id="bd-export" type="button" aria-haspopup="true" aria-expanded="false">📤 Export Defense</button>
+          <div id="bd-export-menu" class="bd-export-menu hidden">
+            <button id="bd-print" class="rot-export-option" type="button">🖨️ Print Game Sheet</button>
+            <button id="bd-image" class="rot-export-option" type="button">🖼️ Download Image</button>
+          </div>
+        </div>
         <button class="btn-primary" id="bd-save" type="button">🛡️ Save Defense to Games</button>
       </div>
     </div>
@@ -269,6 +276,7 @@ function buildDomOnce() {
     <div id="bd-toast" class="bd-toast hidden" role="status"></div>
 
     <div id="bd-print-sheet" aria-hidden="true"></div>
+    <div id="bd-image-sheet" class="bdi-sheet" aria-hidden="true"></div>
   `);
   wireDom();
 }
@@ -548,6 +556,7 @@ function wireDom() {
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || view.classList.contains('hidden')) return;
+    toggleExportMenu(false);
     if (document.querySelector('.bd-modal:not(.hidden)')) return;
     if (selected) { selected = null; render(); }
   });
@@ -566,7 +575,13 @@ function wireDom() {
   }));
 
   document.getElementById('bd-back').addEventListener('click', closeBuildDefense);
+  document.getElementById('bd-export').addEventListener('click', e => {
+    e.stopPropagation();
+    toggleExportMenu();
+  });
+  document.addEventListener('click', () => toggleExportMenu(false));
   document.getElementById('bd-print').addEventListener('click', printGameSheet);
+  document.getElementById('bd-image').addEventListener('click', downloadImage);
 
   const autoModal = document.getElementById('bd-modal-auto');
   document.getElementById('bd-auto').addEventListener('click', () => {
@@ -770,6 +785,93 @@ function printSheetHTML() {
     </section>
     <div class="bdp-courts">${courts}</div>
   </div>`;
+}
+
+// ── Export menu + Download Image ─────────────────────────────────────────────
+// Same two choices as Export Rotation. The image is its own fixed-width sheet
+// (.bdi-sheet, parked off screen) rather than a capture of the live view, so a
+// phone and a computer produce the same picture. Initials only: Drive photos
+// have no CORS headers, so html2canvas can't read them (see runImageExport in
+// rotations.js). Halves are shown like the print sheet: Q1–Q2 in the current
+// Flip Grid orientation, Q3–Q4 turned around.
+
+function toggleExportMenu(open = document.getElementById('bd-export-menu').classList.contains('hidden')) {
+  document.getElementById('bd-export-menu').classList.toggle('hidden', !open);
+  document.getElementById('bd-export').setAttribute('aria-expanded', String(open));
+}
+
+function exportStamp() {
+  const now = new Date();
+  return `Generated ${now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })} @ ${now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+}
+
+// html2canvas draws inline SVG in isolation, where the page's CSS variables
+// don't exist, so the court needs its real colors written in.
+function resolveVars(html, el) {
+  const cs = getComputedStyle(el);
+  return html.replace(/var\((--[\w-]+)\)/g, (m, name) => cs.getPropertyValue(name).trim() || m);
+}
+
+function imageSheetHTML(sheet) {
+  const cards = [0, 1, 2, 3].map(q => {
+    const flip = q < 2 ? flipped : !flipped;
+    const layout = DEFENSE_LAYOUTS[quarters[q].scheme];
+    const spots = layout.spots.map(s => {
+      const pid = quarters[q].spots[s.id];
+      return `<div class="bdi-spot" style="${spotPosition(s, flip)}">
+        ${pid
+          ? `<div class="bdi-av" style="background:${initialsColor(pid)}">${escHtml(initials(pid))}</div><div class="bdi-no">${s.no}</div>`
+          : `<div class="bdi-av bdi-empty">${s.no}</div>`}
+        <div class="bdi-label">${escHtml(pid ? displayName(pid) : s.label)}</div>
+      </div>`;
+    }).join('');
+    const unplaced = ctx.lineups[q].filter(pid => !spotOf(q, pid));
+    const note = unplaced.length
+      ? `<div class="bdi-unplaced">Not placed yet: ${unplaced.map(id => escHtml(displayName(id))).join(', ')}</div>` : '';
+    return `<section class="bdi-card">
+      <div class="bdi-head"><span class="bdi-q">Q${q + 1}</span><span class="bdi-scheme">${escHtml(layout.name)}</span></div>
+      <div class="bdi-court">${resolveVars(courtSVG(flip), sheet)}${spots}</div>
+      ${subsNote(q)}${note}
+    </section>`;
+  }).join('');
+  return `<h1 class="bdi-team">${escHtml(ctx.teamLabel)}</h1>
+    <div class="bdi-sub">Defense by quarter</div>
+    <div class="bdi-grid">${cards}</div>
+    <div class="bdi-stamp">${escHtml(exportStamp())}</div>
+    <div class="bdi-credit">CSBC Coach App by L. Higgs</div>`;
+}
+
+async function downloadImage() {
+  toggleExportMenu(false);
+  if (typeof html2canvas !== 'function') {
+    toast('Image download is unavailable right now. Please try again in a moment.');
+    return;
+  }
+  const sheet = document.getElementById('bd-image-sheet');
+  sheet.style.display = 'block';
+  sheet.innerHTML = imageSheetHTML(sheet);
+  try {
+    const canvas = await html2canvas(sheet, { backgroundColor: null, scale: 2 });
+    const link = document.createElement('a');
+    link.download = `${ctx.team.replace(/\s+/g, '-').toLowerCase()}-defense.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    toast('Defense image downloaded.');
+    // Computers only: also copy it, so it can be pasted straight into a chat.
+    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+          .catch(err => console.warn('Clipboard copy skipped:', err));
+      }, 'image/png');
+    }
+  } catch (err) {
+    console.error('Defense image export failed:', err);
+    toast('Image download failed. Please try again.');
+  } finally {
+    sheet.style.display = '';
+    sheet.innerHTML = '';
+  }
 }
 
 // ── Misc ─────────────────────────────────────────────────────────────────────

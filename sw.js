@@ -1,4 +1,4 @@
-const CACHE = 'csbc-draft-v119';
+const CACHE = 'csbc-draft-v120';
 const SHELL = [
   '/draft-tool/',
   '/draft-tool/index.html',
@@ -25,6 +25,7 @@ const SHELL = [
   '/draft-tool/defense.js',
   '/draft-tool/primer.html',
   '/draft-tool/primer.js',
+  '/draft-tool/defense-primer.html',
   '/draft-tool/assets/primer-top.png',
   '/draft-tool/assets/primer-bottom.png',
   '/draft-tool/assets/primer-options.png',

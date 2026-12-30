@@ -77,6 +77,16 @@ async function init() {
     }
   }
 
+  // "Back to Build Defense" on defense-primer.html returns here with
+  // ?defense=1. Placements are kept on the device, so it picks up as it was.
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('defense')) {
+    params.delete('defense');
+    const qs = params.toString();
+    history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
+    if (currentTeam && canBuildDefense()) document.getElementById('btn-build-defense').click();
+  }
+
   // Logging in/out changes whose saved configs (if any) should be visible.
   document.addEventListener('coachChanged', () => {
     refreshSavedConfigsGallery();

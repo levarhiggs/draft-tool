@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Use Build Defense — CSBC Coach App</title>
+  <meta property="og:title" content="How to Use Build Defense — CSBC Coach App" />
+  <meta property="og:description" content="Coaches' guide: placing your lineup in a zone defense for each quarter." />
+  <meta name="description" content="Coaches' guide: placing your lineup in a zone defense for each quarter." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CSBC Draft" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="btn-menu-toggle" class="btn-menu-toggle" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <h1>Build Defense Guide</h1>
+      </div>
+      <div class="header-controls">
+        <div id="coach-badge" class="coach-badge hidden">
+          <a id="media-msg-badge" class="media-msg-badge hidden" href="media-admin.html?tab=messages" title="Messages from parents">✉ <span id="media-msg-count">0</span></a>
+          <span id="coach-badge-name"></span>
+          <button id="btn-logout" class="btn-sm">Log Out</button>
+        </div>
+        <button id="btn-login" class="btn-primary">Coach Login</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Side menu -->
+  <div id="side-menu-overlay" class="side-menu-overlay hidden"></div>
+  <nav id="side-menu" class="side-menu" aria-label="Main menu">
+    <div class="side-menu-header">
+      <span>Menu</span>
+      <button id="btn-menu-close" class="btn-menu-close" aria-label="Close menu">✕</button>
+    </div>
+    <a href="directory.html" class="side-menu-link">🏀 Player Directory</a>
+    <a href="player.html" class="side-menu-link" id="nav-player-ranking">📝 Coach Rankings</a>
+    <a href="draft-board.html" class="side-menu-link" id="nav-draft-board">📋 Draft Board</a>
+    <a href="draft-results.html" class="side-menu-link">🏆 Draft Results</a>
+    <a href="schedules.html" class="side-menu-link">📅 Game Schedules</a>
+    <a href="gameboard.html" class="side-menu-link">🎯 Gameboard</a>
+    <a href="rotations.html" class="side-menu-link">🔄 Rotations</a>
+    <a href="standings.html" class="side-menu-link">📊 Standings</a>
+    <a href="playoffs.html" class="side-menu-link">🥇 Playoffs</a>
+    <a href="practice-schedule.html" class="side-menu-link">🏟️ Practice Schedule</a>
+    <a href="media-admin.html" class="side-menu-link hidden" id="nav-media-admin">📸 Media Inbox</a>
+  </nav>
+
+  <main>
+    <article class="primer-page">
+
+      <p class="primer-back"><a href="rotations.html?defense=1">← Back to Build Defense</a></p>
+
+      <h2>Building your defense, step by step</h2>
+      <ol>
+        <li><strong>Set your lineup first.</strong> Build Defense uses the rotation that's on your Rotations grid right now. Finish it there, then tap <strong>🛡️ Build Defense</strong>. You need to be logged in to see that button.</li>
+        <li><strong>Pick a defense for each quarter.</strong> Use the <strong>Defensive Strategy</strong> menu on each quarter: 2–3, 1–3–1 or 3–2 zone. Each quarter can be different. Players already on the court keep their spot number when you switch.</li>
+        <li><strong>Place your players.</strong> Drag a face from the lineup onto a numbered spot. On a phone you can also tap a face, then tap a spot. Or tap <strong>🔢 Auto Insert</strong> to fill all four quarters at once.</li>
+        <li><strong>Check each quarter.</strong> The label next to Q1, Q2, Q3 and Q4 turns green and reads "All 5 placed" when that quarter is done.</li>
+        <li><strong>Share it.</strong> Tap <strong>📤 Export Defense</strong>, then <strong>Print Game Sheet</strong> or <strong>Download Image</strong>. On a computer, the image is also copied so you can paste it into a text or chat.</li>
+      </ol>
+
+      <h2>Tour of the page</h2>
+      <p>There is one card like this per quarter. The red numbers match the table below. The player names are placeholders.</p>
+<div class="bd-demo" inert aria-hidden="true">
+<div class="bd-controls">
+<span class="bd-switch"><b class="bd-demo-no">1</b><span class="bd-switch-track"><span class="bd-switch-knob"></span></span>Flip Grid</span>
+<span class="bd-toggle"><b class="bd-demo-no">2</b><span class="bd-bar-label">Avatars:</span><span class="bd-toggle-btn">Photo</span><span class="bd-toggle-btn active">Initials</span></span>
+</div>
+<div class="bd-qcard">
+<div class="bd-qhead"><span class="bd-qname">Q1</span><b class="bd-demo-no">3</b><span class="bd-chip bd-chip-done">All 5 placed</span>
+<div class="bd-qactions"><b class="bd-demo-no">4</b><span class="bd-strategy-label">DEFENSIVE STRATEGY:</span><span class="bd-scheme">2–3 Zone ▾</span><span class="bd-btn-ghost">Clear</span></div></div>
+<div class="bd-qbody">
+<div class="bd-lineup"><div class="bd-lineup-label"><b class="bd-demo-no">5</b> Lineup</div>
+<div class="bd-tile"><div class="bd-av" style="background:#4ecf87">MA</div><span class="bd-nm">Marcus</span><span class="bd-spotno">1</span></div>
+<div class="bd-tile"><div class="bd-av" style="background:#e0a75c">DB</div><span class="bd-nm">Devon</span><span class="bd-spotno">2</span></div>
+<div class="bd-tile"><div class="bd-av" style="background:#e05c5c">JC</div><span class="bd-nm">Jaylen</span><span class="bd-spotno">3</span></div>
+<div class="bd-tile"><div class="bd-av" style="background:#9b6fe0">ED</div><span class="bd-nm">Eli</span><span class="bd-spotno">4</span></div>
+<div class="bd-tile"><div class="bd-av" style="background:#5cc7e0">NE</div><span class="bd-nm">Noah</span><span class="bd-spotno">5</span></div>
+</div>
+<div class="bd-court"><svg viewBox="0 0 500 470" aria-hidden="true">
+    <g>
+      <rect x="1.5" y="1.5" width="497" height="467" rx="4" fill="var(--bd-court)" stroke="var(--bd-court-line)" stroke-width="3"/>
+      <path d="M190 1.5 A60 60 0 0 0 310 1.5" stroke="var(--bd-court-line)" stroke-width="2.5" fill="none"/>
+      <rect x="170" y="280" width="160" height="188.5" fill="var(--bd-paint)" stroke="var(--bd-court-line)" stroke-width="2.5"/>
+      <path d="M190 280 A60 60 0 0 1 310 280" stroke="var(--bd-court-line)" stroke-width="2.5" fill="none"/>
+      <path d="M190 280 A60 60 0 0 0 310 280" stroke="var(--bd-court-line)" stroke-width="2.5" fill="none" stroke-dasharray="7 7"/>
+      <path d="M30 468.5 L30 328 A237.5 237.5 0 0 1 470 328 L470 468.5" stroke="var(--bd-court-line)" stroke-width="2.5" fill="none"/>
+      <path d="M210 430 A40 40 0 0 0 290 430" stroke="var(--bd-court-line)" stroke-width="2.5" fill="none"/>
+      <line x1="220" y1="430" x2="280" y2="430" stroke="var(--bd-court-line)" stroke-width="4"/>
+      <circle cx="250" cy="417.5" r="9" fill="none" stroke="var(--bd-ball)" stroke-width="2.5"/>
+    </g>
+    <circle cx="250" cy="120" r="10" fill="var(--bd-ball)"/>
+    <text x="250" y="96" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1.5" fill="var(--clr-muted)" font-family="Segoe UI, system-ui, sans-serif">BALL AT TOP</text>
+  </svg>
+<div class="bd-spot bd-filled" style="left:36%;top:48.51%"><div class="bd-token"><div class="bd-av" style="background:#4ecf87">MA</div><span class="bd-badge">1</span></div><span class="bd-spot-label">Marcus</span></div>
+<div class="bd-spot bd-filled" style="left:64%;top:48.51%"><div class="bd-token"><div class="bd-av" style="background:#e0a75c">DB</div><span class="bd-badge">2</span></div><span class="bd-spot-label">Devon</span></div>
+<div class="bd-spot bd-filled" style="left:22.4%;top:79.15%"><div class="bd-token"><div class="bd-av" style="background:#e05c5c">JC</div><span class="bd-badge">3</span></div><span class="bd-spot-label">Jaylen</span></div>
+<div class="bd-spot bd-filled" style="left:77.6%;top:79.15%"><div class="bd-token"><div class="bd-av" style="background:#9b6fe0">ED</div><span class="bd-badge">4</span></div><span class="bd-spot-label">Eli</span></div>
+<div class="bd-spot bd-filled" style="left:50%;top:81.70%"><div class="bd-token"><div class="bd-av" style="background:#5cc7e0">NE</div><span class="bd-badge">5</span></div><span class="bd-spot-label">Noah</span></div>
+<div class="bd-demo-spotno"><b class="bd-demo-no">6</b></div></div>
+</div>
+</div>
+<div class="bd-demo-bar"><span class="btn-secondary"><b class="bd-demo-no">7</b> 🔢 Auto Insert</span><span class="btn-secondary"><b class="bd-demo-no">8</b> 📤 Export Defense</span><span class="btn-primary"><b class="bd-demo-no">9</b> 🛡️ Save Defense to Games</span></div>
+</div>
+      <div class="primer-table-wrap">
+        <table class="primer-table">
+          <thead><tr><th>#</th><th>Part of the page</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Flip Grid</strong></td><td>Turns every court around, for the second half when teams switch baskets.</td></tr>
+            <tr><td>2</td><td><strong>Avatars</strong></td><td>Shows player photos or colored initials. Display only.</td></tr>
+            <tr><td>3</td><td><strong>Placed count</strong></td><td>How many of that quarter's players have a spot. Green means everyone is placed.</td></tr>
+            <tr><td>4</td><td><strong>Defensive Strategy</strong></td><td>The zone for that quarter. <strong>Clear</strong> next to it empties that quarter only.</td></tr>
+            <tr><td>5</td><td><strong>Lineup</strong></td><td>The players on court that quarter. A small number on a face is the spot they're in.</td></tr>
+            <tr><td>6</td><td><strong>Court spots</strong></td><td>Spots 1 to 5. Drop a player on one to place them. Drop on a taken spot to swap.</td></tr>
+            <tr><td>7</td><td><strong>🔢 Auto Insert</strong></td><td>Fills all four quarters by jersey number, lowest at spot 1. Players without a jersey number go last, by ID number.</td></tr>
+            <tr><td>8</td><td><strong>📤 Export Defense</strong></td><td>Print a one-page game sheet with your rotation and all four courts, or download a picture of the four courts.</td></tr>
+            <tr><td>9</td><td><strong>🛡️ Save Defense to Games</strong></td><td>Saves this defense under your login for the games you check.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Common situations</h2>
+      <p><strong>How do I take someone off a spot?</strong> Drag them back to the lineup column. On a phone, tap them on the court, then tap an empty part of the lineup column.</p>
+      <p><strong>A player is missing from a quarter.</strong> Only players on court that quarter are listed. Tap <strong>← Back to Rotation</strong>, change the grid, and open Build Defense again.</p>
+      <p><strong>I changed my rotation after placing players.</strong> Anyone no longer on court in a quarter drops off that court. Everyone else stays where you put them.</p>
+      <p><strong>Two players are splitting a quarter.</strong> The court shows the five who start it. A note under the lineup tells you who comes in for the 2nd half.</p>
+      <p><strong>Why are Q3 and Q4 turned around on my printout or image?</strong> That's on purpose. Teams switch baskets at halftime, so the second-half courts face the other way.</p>
+      <p><strong>My printout or image shows initials, not photos.</strong> That's expected. Exports always use initials.</p>
+      <p><strong>Will I lose my work if I leave the page?</strong> No. Your placements stay on that phone or computer, one set per team. They don't follow you to another device.</p>
+      <p><strong>Can I open a defense I saved to a game?</strong> Not in the app yet. Print it or download the image to have it with you at the game.</p>
+
+      <p class="primer-back"><a href="rotations.html?defense=1">← Back to Build Defense</a></p>
+    </article>
+  </main>
+
+  <!-- Coach Login Modal -->
+  <div id="modal-login" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2>Coach Login</h2>
+      <label>Select your name
+        <select id="login-name">
+          <option value="">— choose —</option>
+        </select>
+      </label>
+      <label>PIN
+        <input id="login-pin" type="password" placeholder="Enter your PIN" />
+      </label>
+      <p id="login-error" class="error-msg hidden">Incorrect PIN. Try again.</p>
+      <div class="modal-actions">
+        <button id="btn-login-cancel" class="btn-secondary">Cancel</button>
+        <button id="btn-login-submit" class="btn-primary">Log In</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="coach-login.js"></script>
+  <script type="module" src="side-menu.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/draft-tool/sw.js');
+  </script>
+</body>
+</html>
