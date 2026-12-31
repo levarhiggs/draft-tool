@@ -159,4 +159,5 @@ export function cacheKey(base, code = CURRENT_SEASON) {
  */
 // v3 (2026-12-06): Winter photo folder went live after an earlier build had
 // cached an empty 26.4 photo index.
-const CACHE_EPOCH = 'v3';
+// v4 (2026-12-31): league moved 7 Winter games; drop schedules cached before.
+const CACHE_EPOCH = 'v4';

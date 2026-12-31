@@ -290,7 +290,10 @@ async function render() {
 
 function renderTable(games) {
   const body = document.getElementById('sched-table-body');
-  const sorted = [...games].sort((a, b) => Number(a._gameNum) - Number(b._gameNum));
+  // By date, not Game #: the league moves games after numbering them, and the
+  // team-filtered 1-N sequence below has to count in playing order.
+  const sorted = [...games].sort((a, b) =>
+    (a._date - b._date) || (Number(a._gameNum) - Number(b._gameNum)));
 
   // When filtered to a specific team, show that team's own 1-N sequence
   // (matches how coaches actually talk about "our Game 3", not the global
